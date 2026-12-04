@@ -1,0 +1,3558 @@
+<!DOCTYPE html>
+<html lang="en"><head><script data-bard-client-injected="true">(function(firebaseConfig, initialAuthToken, appId) {
+        window.__firebase_config = firebaseConfig;
+        window.__initial_auth_token = initialAuthToken;
+        window.__app_id = appId;
+            })("\n{\n  \"apiKey\": \"AIzaSyCqyCcs2R2e7AegGjvFAwG98wlamtbHvZY\",\n  \"authDomain\": \"bard-frontend.firebaseapp.com\",\n  \"projectId\": \"bard-frontend\",\n  \"storageBucket\": \"bard-frontend.firebasestorage.app\",\n  \"messagingSenderId\": \"175205271074\",\n  \"appId\": \"1:175205271074:web:2b7bd4d34d33bf38e6ec7b\"\n}\n","eyJhbGciOiJSUzI1NiIsImtpZCI6IjExNjRiNzdiNDMzZDdhMDAyMWI4NjE4YjhjYTU3ZTMyZGI5MWUxMTMiLCJ0eXAiOiJKV1QifQ.eyJzdWIiOiJmaXJlYmFzZS1hZG1pbnNkay1mYnN2Y0BiYXJkLWZyb250ZW5kLmlhbS5nc2VydmljZWFjY291bnQuY29tIiwiYXVkIjoiaHR0cHM6Ly9pZGVudGl0eXRvb2xraXQuZ29vZ2xlYXBpcy5jb20vZ29vZ2xlLmlkZW50aXR5LmlkZW50aXR5dG9vbGtpdC52MS5JZGVudGl0eVRvb2xraXQiLCJ1aWQiOiIwNjY4NzUyODU5MjAxNzkwODY5OCIsImlzcyI6ImZpcmViYXNlLWFkbWluc2RrLWZic3ZjQGJhcmQtZnJvbnRlbmQuaWFtLmdzZXJ2aWNlYWNjb3VudC5jb20iLCJjbGFpbXMiOnsiYXBwSWQiOiJjXzZjOWYxOThmZDJiM2Y4MDlfb2NlYW4tc2hpcC1zaW11bGF0b3IuaHRtbC03MDIifSwiZXhwIjoxNzk2Mzc2NDEwLCJpYXQiOjE3OTYzNzI4MTAsImFsZyI6IlJTMjU2In0.cplmuPysw4RQEywAiL8SPmyK5aGclNjtbLH8w25SD3YazqhTyc3qWlUx3bi-59bOXZMsJAYCpu5r82XOW5PXbaPEKr5OcMceJh3wM5tVKTdiI8muJzKfCXb1p2aX2SzI204xJUcTHWnW0ql8oRBP_jggHGli0ApYu4KW_PUR0x0A_8UpDqTIm6RfBa4q37ONr0y5b5gwDDYlOv3jE9NmZYRyZV-d1T-NmkyPQ-MHZYcyjXW6E_L-9xRV1pVk0Y2Z_Cp1i9MBJH-J19dX4XCd10tOMHZFn9lPC1qCp1HZEQ7jDPyPxQtmLXhALCW26gr-QPvGahVU4uojqS11jbFmuw","c_6c9f198fd2b3f809_ocean-ship-simulator.html-702")</script><script data-bard-client-injected="true">
+  document.addEventListener('input', (event) => {
+    if (event.target && (event.target.isContentEditable || event.target.hasAttribute('contenteditable'))) {
+      const clonedDoc = document.cloneNode(true);
+      const injectedScripts = clonedDoc.querySelectorAll('[data-bard-client-injected="true"]');
+      injectedScripts.forEach(el => el.remove());
+      window.parent.postMessage({
+        type: 'inlineEdit',
+        html: '<!DOCTYPE html>\n' + clonedDoc.documentElement.outerHTML
+      }, '*');
+    }
+  });
+</script><script data-bard-client-injected="true">(function(){'use strict';window.addEventListener("message",a=>{a.data&&a.data.type==="SUPPLEMENTAL_DATA_UPDATE"&&window.dispatchEvent(new CustomEvent("supplementaldataupdate",{detail:a.data.data}))});}).call(this);
+</script><script data-bard-client-injected="true">(function() {
+  const SCROLL_KEYS = new Set([
+    'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight',
+    ' ', 'Spacebar', 'PageUp', 'PageDown', 'Home', 'End',
+  ]);
+  const HORIZONTAL_KEYS = new Set(['ArrowLeft', 'ArrowRight']);
+
+  function isTextEntryTarget(target) {
+    if (!target) return false;
+    const tagName = target.tagName;
+    return tagName === 'INPUT' || tagName === 'TEXTAREA' ||
+        tagName === 'SELECT' || target.isContentEditable === true;
+  }
+
+  // An element absorbs the key only if it both overflows on the axis being
+  // scrolled and is configured to scroll on that axis. The cheap dimension
+  // test runs first because getComputedStyle forces a style recalc, and this
+  // runs on every keypress. Each axis is read from its own longhand: the
+  // 'overflow' shorthand serializes as two values when the axes differ, which
+  // is the common 'overflow-x: hidden; overflow-y: auto' pane.
+  function canScroll(node, horizontal) {
+    const overflows = horizontal ? node.scrollWidth > node.clientWidth
+                                 : node.scrollHeight > node.clientHeight;
+    if (!overflows) return false;
+    const style = window.getComputedStyle(node);
+    const overflow = horizontal ? style.overflowX : style.overflowY;
+    return overflow === 'auto' || overflow === 'scroll';
+  }
+
+  // Walks up from the event target so nested scrollers keep their behavior.
+  // <body> is included because pages that pin the root height make it the
+  // scroll container.
+  function hasScrollableAncestor(target, horizontal) {
+    let node = target;
+    while (node && node !== document.documentElement) {
+      if (canScroll(node, horizontal)) return true;
+      node = node.parentElement;
+    }
+    return false;
+  }
+
+  function rootCanScroll(horizontal) {
+    const scroller = document.scrollingElement || document.documentElement;
+    if (!scroller) return false;
+    // Tolerate a pixel of rounding so subpixel layouts do not look scrollable.
+    return horizontal ? scroller.scrollWidth > window.innerWidth + 1
+                      : scroller.scrollHeight > window.innerHeight + 1;
+  }
+
+  window.addEventListener('keydown', function(event) {
+    if (!SCROLL_KEYS.has(event.key)) return;
+    if (event.defaultPrevented) return;
+    // Alt and Meta turn arrows into browser history navigation, and Ctrl is
+    // reserved for shortcuts, so none of them are scroll intent.
+    if (event.altKey || event.metaKey || event.ctrlKey) return;
+
+    const target = event.target;
+    if (isTextEntryTarget(target)) return;
+
+    // Anything that can still absorb the scroll gets to keep it.
+    const horizontal = HORIZONTAL_KEYS.has(event.key);
+    if (rootCanScroll(horizontal)) return;
+    if (hasScrollableAncestor(target, horizontal)) return;
+
+    event.preventDefault();
+  }, {capture: true, passive: false});
+})();</script><script data-bard-client-injected="true">(function() {
+  // Ensure this script is executed only once
+  if (window.firebaseAuthBridgeScriptLoaded) {
+    return;
+  }
+  window.firebaseAuthBridgeScriptLoaded = true;
+
+  let nextTokenPromiseId = 0;
+
+  // Stores { resolve, reject } for ongoing token requests
+  const pendingTokenPromises = {};
+
+  // Listen for messages from the Host Application
+  window.addEventListener('message', function(event) {
+
+    const messageData = event.data;
+
+  if (messageData && messageData.type === 'RESOLVE_NEW_FIREBASE_TOKEN') {
+      const { success, token, error, promiseId } = messageData ?? {};
+      if (pendingTokenPromises[promiseId]) {
+        if (success) {
+          pendingTokenPromises[promiseId].resolve(token);
+        } else {
+          pendingTokenPromises[promiseId].reject(new Error(error || 'Token refresh failed from host.'));
+        }
+        delete pendingTokenPromises[promiseId];
+      }
+    }
+  });
+
+  // Expose a function for the Generated App to request a new Firebase token
+  window.requestNewFirebaseToken = function() {
+    const currentPromiseId = nextTokenPromiseId++;
+    const promise = new Promise((resolve, reject) => {
+      pendingTokenPromises[currentPromiseId] = { resolve, reject };
+    });
+    if (window.parent && window.parent !== window) {
+      window.parent.postMessage({
+        type: 'REQUEST_NEW_FIREBASE_TOKEN',
+        promiseId: currentPromiseId
+      }, '*');
+    } else {
+      pendingTokenPromises[currentPromiseId].reject(new Error('No parent window to request token from.'));
+      delete pendingTokenPromises[currentPromiseId];
+    }
+    return promise;
+  };
+})();</script><script data-bard-client-injected="true">
+let realOriginalGetUserMedia = null;
+if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+  realOriginalGetUserMedia = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+}
+
+(function() {
+  if (navigator.mediaDevices && navigator.mediaDevices.__proto__) {
+    try {
+      Object.defineProperty(navigator.mediaDevices.__proto__, 'getUserMedia', {
+        get: function() {
+          return undefined; // Or throw an error
+        },
+        configurable: false
+      });
+    } catch (error) {
+      console.error("Error defining prototype getter:", error);
+    }
+  }
+})();
+
+(function() {
+  const pendingMediaResolvers = {};
+  let nextMediaPromiseId = 0;
+
+  function requestMediaPermissions(constraints) {
+    const mediaPromiseId = nextMediaPromiseId++;
+    const promise = new Promise((resolve, reject) => {
+      pendingMediaResolvers[mediaPromiseId] = (granted) => {
+        delete pendingMediaResolvers[mediaPromiseId];
+        resolve(granted);
+      };
+    });
+
+    window.parent.postMessage({
+      type: 'requestMediaPermission',
+      constraints: constraints,
+      promiseId: mediaPromiseId,
+    }, '*');
+
+    return promise;
+  }
+
+  let originalGetUserMedia = realOriginalGetUserMedia;
+
+  function interceptGetUserMedia() {
+    if (navigator.mediaDevices) {
+      Object.defineProperty(navigator.mediaDevices, 'getUserMedia', {
+        value: function(constraints) {
+          return requestMediaPermissions(constraints).then((granted) => {
+            if (granted) {
+              if (originalGetUserMedia) {
+                return originalGetUserMedia(constraints);
+              } else {
+                throw new Error("Original getUserMedia not available.");
+              }
+            } else {
+              throw new DOMException('Permission denied', 'NotAllowedError');
+            }
+          });
+        },
+        writable: false,
+        configurable: false
+      });
+    }
+  }
+
+  interceptGetUserMedia();
+
+  const observer = new MutationObserver(function(mutationsList, observer) {
+    for (const mutation of mutationsList) {
+      if (mutation.type === 'reconfigured' && mutation.name === 'getUserMedia' && mutation.object === navigator.mediaDevices) {
+        interceptGetUserMedia();
+      } else if (mutation.type === 'attributes' && mutation.attributeName === 'getUserMedia' && mutation.target === navigator.mediaDevices) {
+        interceptGetUserMedia();
+      } else if (mutation.type === 'childList' && mutation.addedNodes) {
+        mutation.addedNodes.forEach(node => {
+          if (node === navigator.mediaDevices) {
+            interceptGetUserMedia();
+          }
+        });
+      }
+    }
+  });
+
+  function interceptSpeechRecognition() {
+    if (!window.SpeechRecognition && !window.webkitSpeechRecognition) {
+      return;
+    }
+
+    const OriginalSpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    const SpeechRecognitionWrapper = function(...args) {
+      const recognizer = new OriginalSpeechRecognition(...args);
+      const originalStart = recognizer.start.bind(recognizer);
+
+      recognizer.start = function() {
+        requestMediaPermissions({ audio: true }).then(granted => {
+          if (granted) {
+            originalStart();
+          } else {
+            const errorEvent = new SpeechRecognitionErrorEvent('error');
+            errorEvent.error = 'not-allowed'; // This is the standard error for permission denial.
+            recognizer.dispatchEvent(errorEvent);
+          }
+        });
+      };
+
+      return recognizer;
+    };
+
+    SpeechRecognitionWrapper.prototype = OriginalSpeechRecognition.prototype;
+    SpeechRecognitionWrapper.prototype.constructor = SpeechRecognitionWrapper;
+
+    if (window.SpeechRecognition) {
+      window.SpeechRecognition = SpeechRecognitionWrapper;
+    }
+    if (window.webkitSpeechRecognition) {
+      window.webkitSpeechRecognition = SpeechRecognitionWrapper;
+    }
+  }
+
+  interceptSpeechRecognition();
+
+  window.addEventListener('message', function(event) {
+    if (event.data) {
+      if (event.data.type === 'resolveMediaPermission') {
+        const { promiseId, granted } = event.data;
+        if (pendingMediaResolvers[promiseId]) {
+          pendingMediaResolvers[promiseId](granted);
+        }
+      }
+    }
+  });
+
+})();</script><script ws-interception-config="{&quot;parentOrigin&quot;:&quot;https://gemini.google.com&quot;,&quot;proxiedDomains&quot;:[]}" data-bard-client-injected="true">(function(){'use strict';var u=typeof Object.defineProperties=="function"?Object.defineProperty:function(b,d,e){if(b==Array.prototype||b==Object.prototype)return b;b[d]=e.value;return b};function v(b){b=["object"==typeof globalThis&&globalThis,b,"object"==typeof window&&window,"object"==typeof self&&self,"object"==typeof global&&global];for(var d=0;d<b.length;++d){var e=b[d];if(e&&e.Math==Math)return e}throw Error("Cannot find global object");}var w=v(this);
+function y(b,d){if(d)a:{var e=w;b=b.split(".");for(var h=0;h<b.length-1;h++){var k=b[h];if(!(k in e))break a;e=e[k]}b=b[b.length-1];h=e[b];d=d(h);d!=h&&d!=null&&u(e,b,{configurable:!0,writable:!0,value:d})}}function z(b){function d(h){return b.next(h)}function e(h){return b.throw(h)}return new Promise(function(h,k){function m(n){n.done?h(n.value):Promise.resolve(n.value).then(d,e).then(m,k)}m(b.next())})}y("globalThis",function(b){return b||w});/*
+
+ Copyright The Closure Library Authors.
+ SPDX-License-Identifier: Apache-2.0
+*/
+function A(b,d){function e(){}e.prototype=d.prototype;b.i=d.prototype;b.prototype=new e;b.prototype.constructor=b;b.h=function(h,k,m){for(var n=Array(arguments.length-2),p=2;p<arguments.length;p++)n[p-2]=arguments[p];return d.prototype[k].apply(h,n)}};function B(b,d,e="*"){function h(a){if(typeof a==="string")return F.encode(a).buffer;if(a instanceof ArrayBuffer)return a.slice(0);if(ArrayBuffer.isView(a))return a.buffer.slice(a.byteOffset,a.byteOffset+a.byteLength);throw Error("Invalid data type");}function k(a){a=h(a);var f={type:"send",data:new Uint8Array(a)},g;(g=r)==null||g.postMessage(f,[a])}function m(){if(!r)throw Error("Data port not captured yet.");r.onmessage=a=>{if(a.data.type==="message"){a=new MessageEvent("message",{data:G.decode(a.data.data)});
+let f;(f=c.onmessage)==null||f.call(c,a);c.dispatchEvent(a)}}}function n(){if(!t)throw Error("Control port not captured yet.");t.onmessage=a=>{switch(a.data.type){case "open":l=1;var f=new Event("open"),g;(g=c.onopen)==null||g.call(c,f);c.dispatchEvent(f);q.forEach(H=>{k(H)});q=[];break;case "close":g=a.data;l=3;g=new CloseEvent("close",{code:g.code,reason:g.reason,wasClean:g.wasClean});(f=c.onclose)==null||f.call(c,g);c.dispatchEvent(g);break;case "error":l=3;f=new Event("error");let x;(x=c.onerror)==
+null||x.call(c,f);c.dispatchEvent(f)}}}function p(a){return z(function*(){var f=new MessageChannel;t=f.port1;var g=new MessageChannel;r=g.port1;n();m();window.parent.postMessage({type:"websocket_open",portOrdering:["control","data"],url:b,protocols:a||[],connectionId:I},e,[f.port2,g.port2])}())}var c=Reflect.construct(EventTarget,[],new.target);c.CONNECTING=0;c.OPEN=1;c.CLOSING=2;c.CLOSED=3;c.url=b;c.binaryType="arraybuffer";c.protocol="";c.extensions="";var l=0,t=null,r=null,q=[],F=new TextEncoder,
+G=new TextDecoder;c.onopen=null;c.onmessage=null;c.onclose=null;c.onerror=null;Object.defineProperty(c,"readyState",{get:()=>l,enumerable:!0,configurable:!0});Object.defineProperty(c,"bufferedAmount",{get:()=>{var a=0;q.forEach(f=>{a+=typeof f==="string"?f.length:f.byteLength});return a},enumerable:!0,configurable:!0});var I=function(){var a;return((a=globalThis.crypto)==null?0:a.randomUUID)?globalThis.crypto.randomUUID():"xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,f=>{var g=Math.random()*
+16|0;return(f==="x"?g:g&3|8).toString(16)})}();c.send=a=>{if(l===1)a instanceof Blob?a.arrayBuffer().then(f=>{k(f)}):k(a);else if(l===0)if(typeof a==="string")q.push(a);else if(a instanceof ArrayBuffer||ArrayBuffer.isView(a))q.push(h(a));else throw Error("Sending Blob is not supported before the connection is open.");else console.debug("WebSocket send called in CLOSING or CLOSED state; ignored.")};c.close=(a=1E3,f="")=>{if(l!==2&&l!==3){l=2;a={type:"close",code:a,reason:f,wasClean:a===1E3};var g;
+(g=t)==null||g.postMessage(a)}};Promise.resolve().then(()=>p(d));return c}A(B,EventTarget);var C=document.currentScript,D=C==null?void 0:C.getAttribute("ws-interception-config");if(!D)throw Error("WebSocket Interceptor: Missing ws-interception-config attribute in the script tag.");var E=JSON.parse(D);if(!E.parentOrigin||typeof E.parentOrigin!=="string")throw Error("WebSocket Interceptor: Invalid parentOrigin in ws-interception-config");
+(function(b){var d=Object.getOwnPropertyDescriptor(window,"WebSocket");if(!d||d.writable||d.configurable)d=Object.assign(function(e,h){try{let k=(new URL(e)).hostname;if(b.proxiedDomains.some(m=>k===m||k.endsWith(`.${m}`)))return new B(e,h,b.parentOrigin)}catch(k){throw window.parent.postMessage({type:"websocket_blocked",url:e,reason:"blocked_invalid_url"},b.parentOrigin),new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`,"SecurityError");}window.parent.postMessage({type:"websocket_blocked",
+url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`,"SecurityError");},{CONNECTING:0,OPEN:1,CLOSING:2,CLOSED:3}),Object.defineProperty(window,"WebSocket",{value:d,writable:!1,configurable:!1})})({proxiedDomains:E.proxiedDomains||[],parentOrigin:E.parentOrigin});}).call(this);
+</script><script data-bard-client-injected="true">((function(modelInformation) {
+  const originalFetch = window.fetch;
+  // TODO: b/421908508 - Move these out of the script and match all generative AI model calls.
+  let googleLlmBaseApiUrls = [
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':streamGenerateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predict',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predictLongRunning',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageEditModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageTransformModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predict',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predictLongRunning',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.ttsModelName + ':generateContent',
+  ];
+  modelInformation.deprecatedTextModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+    );
+  });
+  modelInformation.deprecatedImageModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':predict',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':predictLongRunning',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+  modelInformation.deprecatedGenerateImageModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+  modelInformation.deprecatedImageTransformModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+
+  const pendingFetchResolvers = {};
+  let nextPromiseId = 0;
+
+  function handleStringInput(input, optionsArgument) {
+    const actualUrl = input;
+    const fetchCallArgs = [actualUrl, optionsArgument];
+    const effectiveOptions = optionsArgument || {};
+    const bodyForApiKeyCheck = effectiveOptions.body;
+    const bodyForPostMessage = effectiveOptions.body;
+    return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
+  }
+
+  function handleRequestInput(input, optionsArgument) {
+    const actualUrl = input.url;
+    const fetchCallArgs = [input, optionsArgument];
+    const effectiveOptions = { method: input.method, headers: new Headers(input.headers) };
+    let bodyForApiKeyCheck;
+    let bodyForPostMessage;
+
+    if (optionsArgument) {
+      if (optionsArgument.method) effectiveOptions.method = optionsArgument.method;
+      if (optionsArgument.headers) effectiveOptions.headers = new Headers(optionsArgument.headers);
+      if ('body' in optionsArgument) {
+        bodyForApiKeyCheck = optionsArgument.body;
+        bodyForPostMessage = optionsArgument.body;
+      } else {
+        bodyForApiKeyCheck = undefined;
+        bodyForPostMessage = input.body;
+      }
+    } else {
+      bodyForApiKeyCheck = undefined;
+      bodyForPostMessage = input.body;
+    }
+    return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
+  }
+
+  window.fetch = function(input, optionsArgument) {
+    let actualUrl;
+    let fetchCallArgs;
+    let effectiveOptions = {};
+    let bodyForApiKeyCheck;
+    let bodyForPostMessage;
+
+    if (typeof input === 'string') {
+      ({actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage} = handleStringInput(input, optionsArgument));
+    } else if (input instanceof Request) {
+      ({actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage} = handleRequestInput(input, optionsArgument));
+    } else {
+      return originalFetch.apply(window, [input, optionsArgument]);
+    }
+
+    effectiveOptions.method = effectiveOptions.method || 'GET';
+    if (!effectiveOptions.headers) {
+      effectiveOptions.headers = new Headers();
+    }
+
+
+    if (typeof actualUrl === 'string' && googleLlmBaseApiUrls.some((url) => actualUrl.startsWith(url))) {
+      let apiKeyIsNull = true;
+
+      const regex = new RegExp("models/([^:]+)");
+      const modelNameMatch = actualUrl.match(regex);
+      const modelName = modelNameMatch ? modelNameMatch[1] : 'unspecified';
+
+
+      try {
+        const urlObject = new URL(actualUrl);  // Use URL object for robust parsing
+        const apiKeyParam = urlObject.searchParams.get('key');
+        if (apiKeyParam) {
+          apiKeyIsNull = false;
+        }
+      } catch (e) {
+        // Continue checks even if URL parsing fails
+      }
+
+      if (apiKeyIsNull && effectiveOptions.headers) {
+        const h = new Headers(effectiveOptions.headers);
+        const apiKeyHeaderValue = h.get('X-API-Key') || h.get('x-api-key');
+        if (apiKeyHeaderValue) {
+          apiKeyIsNull = false;
+          return originalFetch.apply(window, fetchCallArgs);
+        }
+      }
+
+      if (apiKeyIsNull && effectiveOptions.method && ['POST', 'PUT', 'PATCH'].includes(effectiveOptions.method.toUpperCase()) && typeof bodyForApiKeyCheck === 'string') {
+        try {
+          const bodyData = JSON.parse(bodyForApiKeyCheck);
+          if (bodyData && bodyData.apiKey) {
+            apiKeyIsNull = false;
+            return originalFetch.apply(window, fetchCallArgs);
+          }
+        } catch (e) {
+          // Ignore JSON parsing errors
+        }
+      }
+
+      if(apiKeyIsNull) {
+        const promiseId = nextPromiseId++;
+        const promise = new Promise((resolve) => {
+          pendingFetchResolvers[promiseId] = (resolvedResponse) => {
+            delete pendingFetchResolvers[promiseId];
+            resolve(resolvedResponse);
+          };
+        });
+
+        let serializedBodyForPostMessage;
+        if (typeof bodyForPostMessage === 'string' || bodyForPostMessage == null) {
+            serializedBodyForPostMessage = bodyForPostMessage;
+        } else if (bodyForPostMessage instanceof ReadableStream) {
+            serializedBodyForPostMessage = null;
+        } else {
+            try {
+                serializedBodyForPostMessage = JSON.stringify(bodyForPostMessage);
+            } catch (e) {
+                serializedBodyForPostMessage = null;
+            }
+        }
+
+        const messageOptions = {
+            method: effectiveOptions.method,
+            headers: Object.fromEntries(new Headers(effectiveOptions.headers).entries()),
+            body: serializedBodyForPostMessage
+        };
+
+        window.parent.postMessage({
+          type: 'requestFetch',
+          url: actualUrl,
+          modelName: modelName,
+          options: messageOptions,
+          promiseId: promiseId,
+        }, '*');
+
+        return promise;
+      }
+      return originalFetch.apply(window, fetchCallArgs);
+    }
+    return originalFetch.apply(window, fetchCallArgs);
+  };
+
+  window.addEventListener('message', function(event) {
+    if (event.data && event.data.type === 'resolveFetch') {
+      const { promiseId, response } = event.data;
+      if (pendingFetchResolvers[promiseId]) {
+        try {
+          const reconstructedResponse = new Response(response.body, {
+            status: response.status,
+            statusText: response.statusText,
+            headers: new Headers(response.headers),
+          });
+          pendingFetchResolvers[promiseId](reconstructedResponse);
+        } catch (error) {
+          pendingFetchResolvers[promiseId](new Response(null, { status: 500, statusText: "Interceptor Response Reconstruction Error" }));
+        }
+      }
+    }
+  });
+
+}))({"textModelName":"gemini-3-flash-preview","imageModelName":"imagen-4.0-generate-001","imageEditModelName":"gemini-3.1-flash-image","imageTransformModelName":"gemini-3-pro-image","videoModelName":"veo-2.0-generate-001","ttsModelName":"gemini-2.5-flash-preview-tts","deprecatedTextModelNames":["gemini-2.0-flash","gemini-2.5-flash","gemini-2.5-flash-preview-04-17","gemini-2.5-flash-preview-05-20","gemini-2.5-flash-preview-09-2025"],"deprecatedImageModelNames":["imagen-3.0-generate-001","imagen-3.0-generate-002"],"deprecatedGenerateImageModelNames":["gemini-2.5-flash-image-preview","gemini-2.5-flash-image","gemini-3.1-flash-image-preview"],"deprecatedImageTransformModelNames":["gemini-3-pro-image-preview-11-2025"]})</script><script data-bard-client-injected="true">(function() {
+  const OVERLAY_SELECTOR =
+    'dialog[open], [role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"], [role="combobox"]';
+
+  function isVisibleOverlay(element) {
+    if (element.closest('[hidden], [aria-hidden="true"], [inert]')) {
+      return false;
+    }
+    if (window.getComputedStyle(element).visibility === 'hidden') {
+      return false;
+    }
+    for (let cur = element; cur; cur = cur.parentElement) {
+      if (window.getComputedStyle(cur).display === 'none') {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  function hasOpenOverlay() {
+    const candidates = document.querySelectorAll(OVERLAY_SELECTOR);
+    for (let i = 0; i < candidates.length; i++) {
+      if (isVisibleOverlay(candidates[i])) {
+        return true;
+      }
+    }
+    try {
+      if (document.querySelector('[popover]:popover-open')) {
+        return true;
+      }
+    } catch (e) {
+      // Ignore engines that do not support :popover-open.
+    }
+    return false;
+  }
+
+  function isNonEmptySearchInput(target) {
+    return (
+      Boolean(target) &&
+      target.tagName === 'INPUT' &&
+      typeof target.type === 'string' &&
+      target.type.toLowerCase() === 'search' &&
+      typeof target.value === 'string' &&
+      target.value.length > 0
+    );
+  }
+
+  function shouldIgnoreEscape(event) {
+    return (
+      event.key !== 'Escape' ||
+      event.altKey ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.shiftKey ||
+      event.isComposing ||
+      event.repeat ||
+      event.keyCode === 229 ||
+      isNonEmptySearchInput(event.target)
+    );
+  }
+
+  let shouldIgnoreCaptureState = false;
+
+  window.addEventListener(
+    'keydown',
+    function(event) {
+      if (event.key === 'Escape') {
+        shouldIgnoreCaptureState =
+          hasOpenOverlay() || isNonEmptySearchInput(event.target);
+      }
+    },
+    {capture: true},
+  );
+
+  window.addEventListener('keydown', function(event) {
+    if (
+      shouldIgnoreEscape(event) ||
+      event.defaultPrevented ||
+      shouldIgnoreCaptureState
+    ) {
+      return;
+    }
+    const wasBlockedOnCapture = shouldIgnoreCaptureState;
+    queueMicrotask(function() {
+      if (event.defaultPrevented || wasBlockedOnCapture) {
+        return;
+      }
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({'type': 'escapeKey'}, '*');
+      }
+    });
+  });
+})();</script><script data-bard-client-injected="true">(function() {
+  function normalizeSlug(str) {
+    try {
+      return str
+        .trim()
+        .toLowerCase()
+        .replace(/[^p{L}p{N}s_-]/gu, '')
+        .replace(/s+/g, '-');
+    } catch (e) {
+      return str
+        .trim()
+        .toLowerCase()
+        .replace(/[^a-z0-9s_-]/g, '')
+        .replace(/s+/g, '-');
+    }
+  }
+
+  function findTargetElement(hash) {
+    if (!hash || hash === '#') {
+      return null;
+    }
+    const rawId = hash.startsWith('#') ? hash.slice(1) : hash;
+    let decodedId = rawId;
+    try {
+      decodedId = decodeURIComponent(rawId);
+    } catch (e) {
+      // Ignore URI malformed errors.
+    }
+
+    // 1. Direct ID match (raw and decoded).
+    let target = document.getElementById(rawId) || document.getElementById(decodedId);
+    if (target) {
+      return target;
+    }
+
+    // 2. Name attribute match (<a name="...">).
+    try {
+      if (typeof CSS !== 'undefined' && CSS.escape) {
+        target =
+          document.querySelector('[name="' + CSS.escape(rawId) + '"]') ||
+          document.querySelector('[name="' + CSS.escape(decodedId) + '"]');
+      } else {
+        const namedElements = document.getElementsByName(rawId);
+        if (namedElements && namedElements.length > 0) {
+          return namedElements[0];
+        }
+      }
+    } catch (e) {
+      // Ignore querySelector syntax errors.
+    }
+    if (target) {
+      return target;
+    }
+
+    // 3. Match heading text by slug (for Markdown TOCs where headings lack explicit IDs).
+    const targetSlug = normalizeSlug(decodedId);
+    if (targetSlug) {
+      for (const heading of document.querySelectorAll('h1, h2, h3, h4, h5, h6')) {
+        if (normalizeSlug(heading.textContent || '') === targetSlug) {
+          return heading;
+        }
+      }
+    }
+
+    return null;
+  }
+
+  document.addEventListener('click', function(event) {
+    const target = event.target;
+    const anchor = target && typeof target.closest === 'function' ? target.closest('a') : null;
+    if (!anchor) {
+      return;
+    }
+
+    const href = anchor.getAttribute('href');
+    if (
+      !href ||
+      href.trim().toLowerCase().startsWith('javascript:') ||
+      anchor.hasAttribute('download')
+    ) {
+      return;
+    }
+
+    // Check if the link is an in-page hash / anchor link.
+    if (href.startsWith('#')) {
+      event.preventDefault();
+      const targetElement = findTargetElement(href);
+      if (targetElement) {
+        targetElement.scrollIntoView({behavior: 'smooth', block: 'start'});
+      }
+      return;
+    }
+
+    // Check if the URL has the same origin/pathname but with a hash.
+    try {
+      const url = new URL(anchor.href, window.location.href);
+      if (
+        url.hash &&
+        url.origin === window.location.origin &&
+        url.pathname === window.location.pathname
+      ) {
+        event.preventDefault();
+        const targetElement = findTargetElement(url.hash);
+        if (targetElement) {
+          targetElement.scrollIntoView({behavior: 'smooth', block: 'start'});
+        }
+        return;
+      }
+    } catch (e) {
+      // Fall through if URL parsing fails.
+    }
+
+    // For all external or full navigation links, prevent iframe-level navigation
+    // (which breaks in AGSA WebView or sandboxed iframes) and ensure they open
+    // safely in a new tab/window.
+    if (anchor.target !== '_blank') {
+      event.preventDefault();
+      window.open(anchor.href, '_blank', 'noopener,noreferrer');
+    }
+  }, {capture: true});
+})();</script><script data-bard-client-injected="true">(function(){'use strict';function a(){window.parent.postMessage({type:"interaction"},"*")}window.addEventListener("click",a,{capture:!0,passive:!0});window.addEventListener("touchstart",a,{capture:!0,passive:!0});window.addEventListener("keydown",a,{capture:!0,passive:!0});}).call(this);
+</script><script data-bard-client-injected="true">(function() {
+  const originalConsoleLog = console.log;
+  const originalConsoleError = console.error;
+
+    /**
+   * Normalizes an error event or a promise rejection reason into a structured error object.
+   * @param {*} errorEventOrReason The error object or reason.
+   * @return {object} Structured error data { message, name, stack }.
+   */
+  function getErrorObject(errorEventOrReason) {
+    if (errorEventOrReason instanceof Error) {
+      return {
+        message: errorEventOrReason.message,
+        name: errorEventOrReason.name,
+        stack: errorEventOrReason.stack,
+      };
+    }
+    // Fallback for non-Error objects.
+    try {
+      return {
+        message: JSON.stringify(errorEventOrReason),
+        name: 'UnknownErrorType',
+        stack: null,
+      };
+    } catch (e) {
+      return {
+        message: String(errorEventOrReason),
+        name: 'UnknownErrorTypeNonStringifiable',
+        stack: null,
+      };
+    }
+  }
+
+  /**
+   * Converts an array of arguments (from log/error) into a single string.
+   * Handles Error objects specially to include their message and stack.
+   * @param {Array<*>} args - Arguments passed to console methods.
+   * @return {string} A string representation of the arguments.
+   */
+  function stringifyArgs(args) {
+    return args
+      .map((arg) => {
+        if (arg instanceof Error) {
+          const {message, stack} = arg;
+          return `Error: ${message}${stack ? ('\nStack: ' + stack) : ''}`;
+        }
+        if (typeof arg === 'object' && arg !== null) {
+          try {
+            return JSON.stringify(arg);
+          } catch (error) {
+            return '[Circular Object]';
+          }
+        } else {
+          return String(arg);
+        }
+      })
+      .join(' ');
+  }
+
+  console.log = function(...args) {
+    const logString = stringifyArgs(args);
+    window.parent.postMessage({ type: 'log', message: logString }, '*');
+    originalConsoleLog.apply(console, args);
+  };
+
+  console.error = function(...args) {
+    let errorData;
+    if (args.length > 0 && args[0] instanceof Error) {
+      const err = args[0];
+      // If the first arg is an Error, capture its details.
+      errorData = {
+        type: 'error',
+        source: 'CONSOLE_ERROR',
+        ...getErrorObject(err),
+        rawArgsString: stringifyArgs(args.slice(1)),
+        timestamp: new Date().toISOString(),
+      };
+    } else {
+      // If not an Error object, treat all args as a general error message.
+      errorData = {
+        type: 'error',
+        source: 'CONSOLE_ERROR',
+        message: stringifyArgs(args),
+        name: 'ConsoleLoggedError',
+        stack: null,
+        timestamp: new Date().toISOString(),
+      };
+    }
+    window.parent.postMessage(errorData, '*');
+    originalConsoleError.apply(console, args);
+  };
+
+  // Listen for global unhandled synchronous errors.
+  window.addEventListener('error', function(event) {
+    const errorDetails = event.error ? getErrorObject(event.error) : {
+      message: event.message,
+      name: 'GlobalError',
+      stack: null,
+      filename: event.filename,
+      lineno: event.lineno,
+      colno: event.colno,
+    };
+
+    window.parent.postMessage({
+      type: 'error',
+      source: 'global',
+      ...errorDetails,
+      message: errorDetails.message || event.message,
+      timestamp: new Date().toISOString(),
+    }, '*');
+  });
+
+  // Listen for unhandled promise rejections (asynchronous errors).
+  window.addEventListener('unhandledrejection', function(event) {
+    const errorDetails = getErrorObject(event.reason);
+
+    window.parent.postMessage({
+      type: 'error',
+      source: 'unhandledrejection',
+      ...errorDetails,
+      message: errorDetails.message || 'Unhandled Promise Rejection',
+      timestamp: new Date().toISOString(),
+    }, '*');
+  });
+
+})();</script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Oceanic Horizon — 3D Maritime &amp; Wave Physics Simulator</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" crossorigin="anonymous"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: #060d17;
+            font-family: 'Inter', sans-serif;
+            color: #e2e8f0;
+        }
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            touch-action: none;
+        }
+        .mono {
+            font-family: 'JetBrains Mono', monospace;
+        }
+        /* Glassmorphic Maritime HUD */
+        .hud-panel {
+            background: rgba(10, 19, 32, 0.72);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(56, 189, 248, 0.22);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.45);
+        }
+        .hud-btn {
+            transition: all 0.18s cubic-bezier(0.4, 0, 0.2, 1);
+            border: 1px solid rgba(148, 163, 184, 0.2);
+            background: rgba(15, 23, 42, 0.65);
+        }
+        .hud-btn:hover {
+            border-color: rgba(56, 189, 248, 0.55);
+            background: rgba(30, 41, 59, 0.85);
+            color: #ffffff;
+        }
+        .hud-btn.active {
+            background: rgba(14, 165, 233, 0.28);
+            border-color: #38bdf8;
+            color: #7dd3fc;
+            box-shadow: 0 0 12px rgba(56, 189, 248, 0.25);
+        }
+        /* Custom Range Sliders */
+        input[type=range] {
+            -webkit-appearance: none;
+            width: 100%;
+            background: transparent;
+        }
+        input[type=range]:focus {
+            outline: none;
+        }
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 5px;
+            cursor: pointer;
+            background: rgba(51, 65, 85, 0.85);
+            border-radius: 999px;
+            border: 1px solid rgba(148, 163, 184, 0.15);
+        }
+        input[type=range]::-webkit-slider-thumb {
+            height: 15px;
+            width: 15px;
+            border-radius: 50%;
+            background: #38bdf8;
+            cursor: pointer;
+            -webkit-appearance: none;
+            margin-top: -6px;
+            box-shadow: 0 0 8px rgba(56, 189, 248, 0.8);
+            border: 2px solid #0f172a;
+            transition: transform 0.1s ease;
+        }
+        input[type=range]::-webkit-slider-thumb:hover {
+            transform: scale(1.18);
+            background: #7dd3fc;
+        }
+        /* Custom Scrollbar for drawer */
+        ::-webkit-scrollbar {
+            width: 4px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(15, 23, 42, 0.4);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(56, 189, 248, 0.35);
+            border-radius: 4px;
+        }
+    </style>
+<style>*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.pointer-events-none{pointer-events:none}.pointer-events-auto{pointer-events:auto}.fixed{position:fixed}.absolute{position:absolute}.relative{position:relative}.inset-0{inset:0px}.bottom-24{bottom:6rem}.bottom-3{bottom:0.75rem}.left-3{left:0.75rem}.right-3{right:0.75rem}.top-16{top:4rem}.top-3{top:0.75rem}.z-20{z-index:20}.z-50{z-index:50}.mb-0\.5{margin-bottom:0.125rem}.mb-1{margin-bottom:0.25rem}.mb-1\.5{margin-bottom:0.375rem}.mb-3{margin-bottom:0.75rem}.mb-4{margin-bottom:1rem}.mt-3{margin-top:0.75rem}.block{display:block}.flex{display:flex}.inline-flex{display:inline-flex}.grid{display:grid}.hidden{display:none}.h-0\.5{height:0.125rem}.h-1\.5{height:0.375rem}.h-1\/2{height:50%}.h-10{height:2.5rem}.h-12{height:3rem}.h-16{height:4rem}.h-3\.5{height:0.875rem}.h-4{height:1rem}.h-5{height:1.25rem}.h-6{height:1.5rem}.h-8{height:2rem}.h-80{height:20rem}.h-full{height:100%}.max-h-48{max-height:12rem}.w-1\.5{width:0.375rem}.w-12{width:3rem}.w-16{width:4rem}.w-3\.5{width:0.875rem}.w-4{width:1rem}.w-5{width:1.25rem}.w-6{width:1.5rem}.w-72{width:18rem}.w-8{width:2rem}.w-80{width:20rem}.w-full{width:100%}.w-px{width:1px}.min-w-\[64px\]{min-width:64px}.max-w-3xl{max-width:48rem}.flex-1{flex:1 1 0%}.origin-top-right{transform-origin:top right}.cursor-crosshair{cursor:crosshair}.cursor-pointer{cursor:pointer}.select-all{-webkit-user-select:all;user-select:all}.grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.grid-cols-3{grid-template-columns:repeat(3, minmax(0, 1fr))}.grid-cols-4{grid-template-columns:repeat(4, minmax(0, 1fr))}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-center{align-items:center}.items-stretch{align-items:stretch}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-1{gap:0.25rem}.gap-1\.5{gap:0.375rem}.gap-2{gap:0.5rem}.gap-2\.5{gap:0.625rem}.gap-3{gap:0.75rem}.gap-4{gap:1rem}.gap-5{gap:1.25rem}.space-y-0\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.125rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.125rem * var(--tw-space-y-reverse))}.space-y-1\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.375rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.375rem * var(--tw-space-y-reverse))}.space-y-2 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.5rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.5rem * var(--tw-space-y-reverse))}.space-y-3 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.75rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.75rem * var(--tw-space-y-reverse))}.overflow-hidden{overflow:hidden}.overflow-y-auto{overflow-y:auto}.rounded{border-radius:0.25rem}.rounded-2xl{border-radius:1rem}.rounded-full{border-radius:9999px}.rounded-lg{border-radius:0.5rem}.rounded-xl{border-radius:0.75rem}.border{border-width:1px}.border-b{border-bottom-width:1px}.border-t{border-top-width:1px}.border-amber-500\/30{border-color:rgb(245 158 11 / 0.3)}.border-emerald-400\/30{border-color:rgb(52 211 153 / 0.3)}.border-sky-400{--tw-border-opacity:1;border-color:rgb(56 189 248 / var(--tw-border-opacity, 1))}.border-sky-400\/40{border-color:rgb(56 189 248 / 0.4)}.border-sky-500\/40{border-color:rgb(14 165 233 / 0.4)}.border-slate-700\/50{border-color:rgb(51 65 85 / 0.5)}.border-slate-700\/60{border-color:rgb(51 65 85 / 0.6)}.border-slate-700\/70{border-color:rgb(51 65 85 / 0.7)}.bg-\[\#060f1c\]{--tw-bg-opacity:1;background-color:rgb(6 15 28 / var(--tw-bg-opacity, 1))}.bg-amber-400{--tw-bg-opacity:1;background-color:rgb(251 191 36 / var(--tw-bg-opacity, 1))}.bg-amber-400\/90{background-color:rgb(251 191 36 / 0.9)}.bg-amber-900\/25{background-color:rgb(120 53 15 / 0.25)}.bg-sky-500\/20{background-color:rgb(14 165 233 / 0.2)}.bg-slate-700\/70{background-color:rgb(51 65 85 / 0.7)}.bg-slate-900\/60{background-color:rgb(15 23 42 / 0.6)}.bg-slate-900\/90{background-color:rgb(15 23 42 / 0.9)}.bg-slate-950\/80{background-color:rgb(2 6 23 / 0.8)}.bg-slate-950\/90{background-color:rgb(2 6 23 / 0.9)}.bg-slate-800\/80{background-color:rgb(30 41 59 / 0.8)}.p-1{padding:0.25rem}.p-2\.5{padding:0.625rem}.p-3{padding:0.75rem}.p-3\.5{padding:0.875rem}.p-4{padding:1rem}.p-2{padding:0.5rem}.px-2{padding-left:0.5rem;padding-right:0.5rem}.px-2\.5{padding-left:0.625rem;padding-right:0.625rem}.px-3{padding-left:0.75rem;padding-right:0.75rem}.px-3\.5{padding-left:0.875rem;padding-right:0.875rem}.px-4{padding-left:1rem;padding-right:1rem}.py-0\.5{padding-top:0.125rem;padding-bottom:0.125rem}.py-1{padding-top:0.25rem;padding-bottom:0.25rem}.py-1\.5{padding-top:0.375rem;padding-bottom:0.375rem}.py-2{padding-top:0.5rem;padding-bottom:0.5rem}.py-2\.5{padding-top:0.625rem;padding-bottom:0.625rem}.px-1{padding-left:0.25rem;padding-right:0.25rem}.pb-2{padding-bottom:0.5rem}.pr-1{padding-right:0.25rem}.pt-1{padding-top:0.25rem}.pt-2\.5{padding-top:0.625rem}.text-center{text-align:center}.text-\[10px\]{font-size:10px}.text-\[11px\]{font-size:11px}.text-sm{font-size:0.875rem;line-height:1.25rem}.text-xs{font-size:0.75rem;line-height:1rem}.font-bold{font-weight:700}.font-medium{font-weight:500}.font-semibold{font-weight:600}.uppercase{text-transform:uppercase}.tracking-wider{letter-spacing:0.05em}.text-amber-300{--tw-text-opacity:1;color:rgb(252 211 77 / var(--tw-text-opacity, 1))}.text-amber-400{--tw-text-opacity:1;color:rgb(251 191 36 / var(--tw-text-opacity, 1))}.text-emerald-300{--tw-text-opacity:1;color:rgb(110 231 183 / var(--tw-text-opacity, 1))}.text-emerald-400{--tw-text-opacity:1;color:rgb(52 211 153 / var(--tw-text-opacity, 1))}.text-rose-300{--tw-text-opacity:1;color:rgb(253 164 175 / var(--tw-text-opacity, 1))}.text-rose-400{--tw-text-opacity:1;color:rgb(251 113 133 / var(--tw-text-opacity, 1))}.text-sky-300{--tw-text-opacity:1;color:rgb(125 211 252 / var(--tw-text-opacity, 1))}.text-sky-400{--tw-text-opacity:1;color:rgb(56 189 248 / var(--tw-text-opacity, 1))}.text-slate-200{--tw-text-opacity:1;color:rgb(226 232 240 / var(--tw-text-opacity, 1))}.text-slate-300{--tw-text-opacity:1;color:rgb(203 213 225 / var(--tw-text-opacity, 1))}.text-slate-400{--tw-text-opacity:1;color:rgb(148 163 184 / var(--tw-text-opacity, 1))}.text-slate-600{--tw-text-opacity:1;color:rgb(71 85 105 / var(--tw-text-opacity, 1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.underline{-webkit-text-decoration-line:underline;text-decoration-line:underline}.accent-sky-400{accent-color:#38bdf8}.shadow-inner{--tw-shadow:inset 0 2px 4px 0 rgb(0 0 0 / 0.05);--tw-shadow-colored:inset 0 2px 4px 0 var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.backdrop-blur-sm{--tw-backdrop-blur:blur(4px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.transition-all{transition-property:all;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-transform{transition-property:transform;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.duration-300{transition-duration:300ms}.duration-75{transition-duration:75ms}.hover\:text-rose-200:hover{--tw-text-opacity:1;color:rgb(254 205 211 / var(--tw-text-opacity, 1))}.hover\:text-sky-300:hover{--tw-text-opacity:1;color:rgb(125 211 252 / var(--tw-text-opacity, 1))}.hover\:text-white:hover{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.hover\:text-rose-300:hover{--tw-text-opacity:1;color:rgb(253 164 175 / var(--tw-text-opacity, 1))}.focus\:outline-none:focus{outline:2px solid transparent;outline-offset:2px}@media (min-width: 640px){.sm\:block{display:block}.sm\:inline{display:inline}.sm\:flex{display:flex}.sm\:w-72{width:18rem}.sm\:w-80{width:20rem}.sm\:w-auto{width:auto}.sm\:flex-row{flex-direction:row}.sm\:items-end{align-items:flex-end}}@media (min-width: 1024px){.lg\:flex{display:flex}}@media (min-width: 1280px){.xl\:flex{display:flex}}</style></head>
+<body>
+
+    <!-- WebGL Container -->
+    <div id="canvas-container" class="fixed inset-0 w-full h-full"><canvas width="948" height="828" style="display: block; width: 948px; height: 828px;"></canvas></div>
+
+    <!-- 2D Wave Tank Canvas Container -->
+    <div id="tank2d-container" class="fixed inset-0 w-full h-full hidden bg-[#060f1c]">
+        <canvas id="tank2d-canvas" class="w-full h-full block cursor-crosshair"></canvas>
+    </div>
+
+    <!-- Top Navigation & Telemetry Bar -->
+    <header class="fixed top-3 left-3 right-3 z-20 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
+        <!-- Brand & Status -->
+        <div class="hud-panel rounded-xl px-3.5 py-2 flex items-center gap-3 pointer-events-auto">
+            <div class="w-8 h-8 rounded-lg bg-sky-500/20 border border-sky-400/40 flex items-center justify-center text-sky-400">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path>
+                </svg>
+            </div>
+            <div>
+                <div class="text-xs font-semibold tracking-wider uppercase text-sky-400">R/V Poseidon</div>
+                <div class="text-[11px] text-slate-400 flex items-center gap-2">
+                    <span id="sea-state-label" class="text-slate-200 font-medium">BF 4 · Moderate Breeze</span>
+                    <span class="text-slate-600">|</span>
+                    <span id="fps-counter" class="mono text-[10px] text-emerald-400">48 FPS</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Primary 3D / 2D Mode Switcher -->
+        <div class="hud-panel rounded-xl p-1 flex items-center gap-1 pointer-events-auto border-sky-400/40">
+            <button id="mode-3d-btn" class="hud-btn active rounded-lg px-3 py-1.5 text-xs font-semibold flex items-center gap-1.5">
+                <svg class="w-3.5 h-3.5 text-sky-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9"></path></svg>
+                <span>3D Ocean</span>
+            </button>
+            <button id="mode-2d-btn" class="hud-btn rounded-lg px-3 py-1.5 text-xs font-semibold flex items-center gap-1.5">
+                <svg class="w-3.5 h-3.5 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 15c2.5-3 5-3 7.5 0s5 3 7.5 0 5-3 7.5 0M3 9c2.5-3 5-3 7.5 0s5 3 7.5 0 5-3 7.5 0"></path></svg>
+                <span>2D Wave Maker</span>
+            </button>
+        </div>
+
+        <!-- Center Telemetry Readouts -->
+        <div class="hud-panel rounded-xl px-4 py-2 hidden xl:flex items-center gap-5 pointer-events-auto">
+            <div class="text-center">
+                <div class="text-[10px] uppercase tracking-wider text-slate-400">Speed</div>
+                <div class="mono text-sm font-semibold text-white"><span id="hud-speed">7.9</span> <span class="text-[11px] text-sky-400">KTS</span></div>
+            </div>
+            <div class="h-6 w-px bg-slate-700/70"></div>
+            <div class="text-center">
+                <div class="text-[10px] uppercase tracking-wider text-slate-400">Heading</div>
+                <div class="mono text-sm font-semibold text-white"><span id="hud-heading">000</span>° <span id="hud-cardinal" class="text-[11px] text-sky-400">N</span></div>
+            </div>
+            <div class="h-6 w-px bg-slate-700/70"></div>
+            <div class="text-center">
+                <div class="text-[10px] uppercase tracking-wider text-slate-400">Pitch / Roll</div>
+                <div class="mono text-sm font-semibold text-white">
+                    <span id="hud-pitch">-2.7</span>° / <span id="hud-roll">+1.2</span>°
+                </div>
+            </div>
+            <div class="h-6 w-px bg-slate-700/70"></div>
+            <div class="text-center">
+                <div class="text-[10px] uppercase tracking-wider text-slate-400">Max Crest</div>
+                <div class="mono text-sm font-semibold text-amber-300"><span id="hud-wave-height">1.8</span> <span class="text-[11px] text-slate-400">m</span></div>
+            </div>
+        </div>
+
+        <!-- Camera Mode Switcher & Weather Drawer Toggle -->
+        <div class="flex items-center gap-2 pointer-events-auto">
+            <div id="cam-switcher-group" class="hud-panel rounded-xl p-1 flex items-center gap-1">
+                <button data-cam="orbit" class="cam-btn hud-btn active rounded-lg px-2.5 py-1.5 text-xs font-medium">Orbit</button>
+                <button data-cam="chase" class="cam-btn hud-btn rounded-lg px-2.5 py-1.5 text-xs font-medium">Chase</button>
+                <button data-cam="bridge" class="cam-btn hud-btn rounded-lg px-2.5 py-1.5 text-xs font-medium">Bridge</button>
+                <button data-cam="bow" class="cam-btn hud-btn rounded-lg px-2.5 py-1.5 text-xs font-medium">Bow</button>
+            </div>
+            <button id="toggle-env-btn" class="hud-panel hud-btn rounded-xl px-3 py-2 text-xs font-medium flex items-center gap-1.5 text-sky-300">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"></path>
+                </svg>
+                <span id="env-btn-label" class="hidden sm:inline">Environment</span>
+            </button>
+            <button id="copy-code-btn" class="hud-panel hud-btn rounded-xl px-3 py-2 text-xs font-medium flex items-center gap-1.5 text-emerald-300 border-emerald-400/30" title="Copy full HTML source code">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path>
+                </svg>
+                <span id="copy-code-label">Copy Code</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Source Code Copy Modal (Fallback & Quick View) -->
+    <div id="code-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="hud-panel rounded-2xl w-full max-w-3xl p-4 flex flex-col gap-3 border-sky-400/40">
+            <div class="flex items-center justify-between border-b border-slate-700/60 pb-2">
+                <div>
+                    <h3 class="text-sm font-semibold text-sky-300">Oceanic Horizon — Complete HTML Source Code</h3>
+                    <p class="text-[11px] text-slate-400">Single-file standalone HTML/WebGL application ready to save as <span class="mono text-slate-200">index.html</span></p>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button id="modal-copy-btn" class="hud-btn active rounded-lg px-3 py-1.5 text-xs font-semibold text-emerald-300">Copy All</button>
+                    <button id="close-code-modal" class="hud-btn rounded-lg px-2.5 py-1.5 text-xs text-slate-300">Close</button>
+                </div>
+            </div>
+            <textarea id="source-code-box" readonly="" class="w-full h-80 bg-slate-950/90 text-slate-200 mono text-[11px] p-3 rounded-xl border border-slate-700/70 focus:outline-none select-all"></textarea>
+        </div>
+    </div>
+
+    <!-- 2D Custom Wave Maker Studio Drawer (Left Panel in 2D Mode) -->
+    <aside id="wave-maker-panel" class="hidden fixed top-16 left-3 bottom-24 z-20 w-80 sm:w-88 hud-panel rounded-2xl p-3.5 overflow-y-auto flex flex-col gap-3">
+        <div class="flex items-center justify-between pb-2 border-b border-slate-700/60">
+            <div>
+                <h2 class="text-xs font-bold uppercase tracking-wider text-amber-400 flex items-center gap-1.5">
+                    <span>Custom Wave Maker Studio</span>
+                </h2>
+                <p class="text-[10px] text-slate-400">Sculpt surface waves or synthesize harmonics (synced to 3D)</p>
+            </div>
+            <button id="clear-custom-waves-btn" class="hud-btn rounded-lg px-2 py-1 text-[10px] font-semibold text-rose-300 hover:text-rose-200">Reset</button>
+        </div>
+
+        <!-- Interactive Brush & Rogue Wave Spawners -->
+        <div class="bg-slate-900/60 rounded-xl p-2.5 border border-slate-700/50 space-y-2">
+            <div class="flex items-center justify-between">
+                <span class="text-[11px] font-semibold text-slate-200">Tank Surface Interaction</span>
+                <span id="brush-hint" class="text-[10px] text-sky-400">Drag on water to sculpt</span>
+            </div>
+            <div class="grid grid-cols-3 gap-1.5">
+                <button data-tool="sculpt" class="tool2d-btn hud-btn active rounded-lg py-1.5 text-[11px] font-medium">Sculpt Wave</button>
+                <button data-tool="push" class="tool2d-btn hud-btn rounded-lg py-1.5 text-[11px] font-medium">Push Crest</button>
+                <button data-tool="dragShip" class="tool2d-btn hud-btn rounded-lg py-1.5 text-[11px] font-medium">Move Ship</button>
+            </div>
+            <div class="grid grid-cols-3 gap-1.5 pt-1">
+                <button id="spawn-rogue-btn" class="hud-btn rounded-lg py-1.5 text-[11px] font-semibold text-amber-300 border-amber-500/30">Rogue Wave</button>
+                <button id="spawn-packet-btn" class="hud-btn rounded-lg py-1.5 text-[11px] font-semibold text-sky-300">Wave Packet</button>
+                <button id="spawn-tsunami-btn" class="hud-btn rounded-lg py-1.5 text-[11px] font-semibold text-emerald-300">Swell Pulse</button>
+            </div>
+        </div>
+
+        <!-- Mechanical Wavemaker Paddle Control -->
+        <div class="bg-slate-900/60 rounded-xl p-2.5 border border-slate-700/50 space-y-2">
+            <div class="flex items-center justify-between">
+                <span class="text-[11px] font-semibold text-slate-200">Hydraulic Wavemaker Paddle</span>
+                <label class="inline-flex items-center gap-1.5 cursor-pointer text-[11px] text-sky-300">
+                    <input id="paddle-active-chk" type="checkbox" checked="" class="accent-sky-400 rounded">
+                    <span>Active</span>
+                </label>
+            </div>
+            <div class="grid grid-cols-2 gap-2 text-[11px]">
+                <div>
+                    <div class="flex justify-between text-slate-400 mb-0.5">
+                        <span>Stroke Amp</span>
+                        <span id="val-paddle-amp" class="mono text-sky-300">1.4 m</span>
+                    </div>
+                    <input id="slider-paddle-amp" type="range" min="0" max="4.5" step="0.1" value="1.4">
+                </div>
+                <div>
+                    <div class="flex justify-between text-slate-400 mb-0.5">
+                        <span>Frequency</span>
+                        <span id="val-paddle-freq" class="mono text-sky-300">0.32 Hz</span>
+                    </div>
+                    <input id="slider-paddle-freq" type="range" min="0.08" max="0.85" step="0.02" value="0.32">
+                </div>
+            </div>
+        </div>
+
+        <!-- Custom Harmonic Wave Layers Builder -->
+        <div class="bg-slate-900/60 rounded-xl p-2.5 border border-slate-700/50 space-y-2">
+            <div class="flex items-center justify-between">
+                <span class="text-[11px] font-semibold text-slate-200">Custom Harmonic Layers</span>
+                <button id="add-harmonic-btn" class="hud-btn rounded-lg px-2 py-0.5 text-[10px] font-semibold text-emerald-300">+ Add Layer</button>
+            </div>
+            <div id="harmonics-list" class="space-y-2 max-h-48 overflow-y-auto pr-1"><div class="bg-slate-800/80 border border-slate-700/70 rounded-lg p-2 space-y-1.5">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[11px] font-semibold text-sky-300">Wave #1 · Primary Swell</span>
+                        <button data-del-id="1" class="text-[10px] text-rose-400 hover:text-rose-300 px-1">Remove</button>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2 text-[10px]">
+                        <div>
+                            <div class="flex justify-between text-slate-400"><span>Amp</span><span class="mono text-slate-200">1.10m</span></div>
+                            <input type="range" min="0" max="4.0" step="0.05" value="1.1" data-hid="1" data-prop="amp">
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-slate-400"><span>Wavelength</span><span class="mono text-slate-200">42m</span></div>
+                            <input type="range" min="6" max="110" step="1" value="42" data-hid="1" data-prop="wavelength">
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-slate-400"><span>Phase Spd</span><span class="mono text-slate-200">1.00x</span></div>
+                            <input type="range" min="-2.0" max="2.5" step="0.05" value="1" data-hid="1" data-prop="speed">
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-slate-400"><span>Trochoid</span><span class="mono text-slate-200">0.55</span></div>
+                            <input type="range" min="0" max="0.95" step="0.05" value="0.55" data-hid="1" data-prop="steepness">
+                        </div>
+                    </div>
+                </div><div class="bg-slate-800/80 border border-slate-700/70 rounded-lg p-2 space-y-1.5">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[11px] font-semibold text-sky-300">Wave #2 · Cross Chop</span>
+                        <button data-del-id="2" class="text-[10px] text-rose-400 hover:text-rose-300 px-1">Remove</button>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2 text-[10px]">
+                        <div>
+                            <div class="flex justify-between text-slate-400"><span>Amp</span><span class="mono text-slate-200">0.45m</span></div>
+                            <input type="range" min="0" max="4.0" step="0.05" value="0.45" data-hid="2" data-prop="amp">
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-slate-400"><span>Wavelength</span><span class="mono text-slate-200">14m</span></div>
+                            <input type="range" min="6" max="110" step="1" value="14" data-hid="2" data-prop="wavelength">
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-slate-400"><span>Phase Spd</span><span class="mono text-slate-200">1.25x</span></div>
+                            <input type="range" min="-2.0" max="2.5" step="0.05" value="1.25" data-hid="2" data-prop="speed">
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-slate-400"><span>Trochoid</span><span class="mono text-slate-200">0.65</span></div>
+                            <input type="range" min="0" max="0.95" step="0.05" value="0.65" data-hid="2" data-prop="steepness">
+                        </div>
+                    </div>
+                </div></div>
+        </div>
+
+        <!-- Physics & Fluid Visualization Overlays -->
+        <div class="bg-slate-900/60 rounded-xl p-2.5 border border-slate-700/50 space-y-1.5 text-[11px]">
+            <div class="font-semibold text-slate-200 mb-1">Naval Engineering Overlays</div>
+            <label class="flex items-center justify-between cursor-pointer text-slate-300">
+                <span>Gerstner Orbital Fluid Particles</span>
+                <input id="chk-orbitals" type="checkbox" checked="" class="accent-sky-400">
+            </label>
+            <label class="flex items-center justify-between cursor-pointer text-slate-300">
+                <span>Hull Buoyancy &amp; Gravity Vectors</span>
+                <input id="chk-vectors" type="checkbox" checked="" class="accent-sky-400">
+            </label>
+            <label class="flex items-center justify-between cursor-pointer text-slate-300">
+                <span>Base 8-Wave Background Swell</span>
+                <input id="chk-base-swell" type="checkbox" checked="" class="accent-sky-400">
+            </label>
+        </div>
+    </aside>
+
+    <!-- Collapsible Weather & Sea State Control Panel (Top Right) -->
+    <aside id="env-panel" class="fixed top-16 right-3 z-20 w-72 sm:w-80 hud-panel rounded-2xl p-4 transition-all duration-300 origin-top-right">
+        <div class="flex items-center justify-between mb-3 pb-2 border-b border-slate-700/60">
+            <h2 class="text-xs font-semibold uppercase tracking-wider text-sky-400">Weather &amp; Ocean Conditions</h2>
+            <button id="close-env-btn" class="text-slate-400 hover:text-white p-1 rounded-lg">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+            </button>
+        </div>
+
+        <!-- Beaufort Sea State Presets -->
+        <div class="mb-4">
+            <label class="block text-[11px] font-medium text-slate-300 mb-1.5">Beaufort Sea State</label>
+            <div class="grid grid-cols-4 gap-1.5">
+                <button data-preset="calm" class="preset-btn hud-btn rounded-lg py-1.5 text-[11px] font-medium">Calm</button>
+                <button data-preset="moderate" class="preset-btn hud-btn active rounded-lg py-1.5 text-[11px] font-medium">Breeze</button>
+                <button data-preset="gale" class="preset-btn hud-btn rounded-lg py-1.5 text-[11px] font-medium">Gale</button>
+                <button data-preset="storm" class="preset-btn hud-btn rounded-lg py-1.5 text-[11px] font-medium text-amber-300">Storm</button>
+            </div>
+        </div>
+
+        <!-- Time of Day Presets -->
+        <div class="mb-4">
+            <label class="block text-[11px] font-medium text-slate-300 mb-1.5">Time of Day &amp; Lighting</label>
+            <div class="grid grid-cols-4 gap-1.5">
+                <button data-time="golden" class="time-btn hud-btn active rounded-lg py-1.5 text-[11px] font-medium">Golden</button>
+                <button data-time="noon" class="time-btn hud-btn rounded-lg py-1.5 text-[11px] font-medium">Noon</button>
+                <button data-time="overcast" class="time-btn hud-btn rounded-lg py-1.5 text-[11px] font-medium">Squall</button>
+                <button data-time="night" class="time-btn hud-btn rounded-lg py-1.5 text-[11px] font-medium">Night</button>
+            </div>
+        </div>
+
+        <!-- Fine Sliders -->
+        <div class="space-y-3 text-xs">
+            <div>
+                <div class="flex justify-between mb-1">
+                    <span class="text-slate-300">Swell Amplitude</span>
+                    <span id="val-wave-amp" class="mono text-sky-400">1.8 m</span>
+                </div>
+                <input id="slider-wave-amp" type="range" min="0.2" max="5.5" step="0.1" value="1.8">
+            </div>
+
+            <div>
+                <div class="flex justify-between mb-1">
+                    <span class="text-slate-300">Wave Chop / Steepness</span>
+                    <span id="val-chop" class="mono text-sky-400">0.55</span>
+                </div>
+                <input id="slider-chop" type="range" min="0.1" max="0.95" step="0.05" value="0.55">
+            </div>
+
+            <div>
+                <div class="flex justify-between mb-1">
+                    <span class="text-slate-300">Wind Azimuth</span>
+                    <span id="val-wind-dir" class="mono text-sky-400">045°</span>
+                </div>
+                <input id="slider-wind-dir" type="range" min="0" max="360" step="5" value="45">
+            </div>
+        </div>
+
+        <div class="mt-3 pt-2.5 border-t border-slate-700/60 flex items-center justify-between text-[11px] text-slate-400">
+            <span>Controls: <strong class="text-slate-200">W/S</strong> Throttle · <strong class="text-slate-200">A/D</strong> Rudder</span>
+            <button id="reset-ship-btn" class="text-sky-400 hover:text-sky-300 underline">Re-center</button>
+        </div>
+    </aside>
+
+    <!-- Bottom Bridge Console: Engine Telegraph, Inclinometer & Helm -->
+    <footer class="fixed bottom-3 left-3 right-3 z-20 flex flex-col sm:flex-row items-stretch sm:items-end justify-between gap-2.5 pointer-events-none">
+        
+        <!-- Left: Engine Order Telegraph -->
+        <div class="hud-panel rounded-2xl p-3 pointer-events-auto flex items-center gap-3 sm:w-auto">
+            <div class="flex flex-col">
+                <span class="text-[10px] uppercase tracking-wider text-slate-400 mb-1.5 font-semibold">Engine Telegraph</span>
+                <div class="flex items-center gap-1">
+                    <button data-throttle="-0.5" class="telegraph-btn hud-btn rounded-lg px-2 py-1.5 text-[11px] font-semibold text-rose-400">REV</button>
+                    <button data-throttle="0" class="telegraph-btn hud-btn rounded-lg px-2.5 py-1.5 text-[11px] font-semibold">STOP</button>
+                    <button data-throttle="0.35" class="telegraph-btn hud-btn rounded-lg px-2 py-1.5 text-[11px] font-semibold">SLOW</button>
+                    <button data-throttle="0.7" class="telegraph-btn hud-btn active rounded-lg px-2 py-1.5 text-[11px] font-semibold">HALF</button>
+                    <button data-throttle="1.0" class="telegraph-btn hud-btn rounded-lg px-2 py-1.5 text-[11px] font-semibold text-emerald-400">FULL</button>
+                </div>
+            </div>
+            <div class="h-10 w-px bg-slate-700/70 hidden sm:block"></div>
+            <div class="hidden sm:flex flex-col justify-center min-w-[64px]">
+                <span class="text-[10px] uppercase text-slate-400">RPM</span>
+                <span id="hud-rpm" class="mono text-sm font-semibold text-sky-300">126</span>
+            </div>
+        </div>
+
+        <!-- Center: Artificial Horizon / Pitch & Roll Inclinometer -->
+        <div class="hud-panel rounded-2xl px-4 py-2.5 pointer-events-auto hidden lg:flex items-center gap-4">
+            <div class="relative w-12 h-12 rounded-full border border-sky-500/40 bg-slate-900/90 overflow-hidden flex items-center justify-center shadow-inner">
+                <!-- Horizon Line inside gauge -->
+                <div id="horizon-indicator" class="w-16 h-16 transition-transform duration-75 flex flex-col" style="transform: rotate(-1.20338deg) translateY(-1.90289px);">
+                    <div class="h-1/2 bg-sky-500/20 border-b border-sky-400"></div>
+                    <div class="h-1/2 bg-amber-900/25"></div>
+                </div>
+                <!-- Center reticle -->
+                <div class="absolute inset-0 flex items-center justify-center pointer-events-none">
+                    <div class="w-6 h-0.5 bg-amber-400/90"></div>
+                    <div class="w-1.5 h-1.5 rounded-full bg-amber-400 absolute"></div>
+                </div>
+            </div>
+            <div class="text-xs space-y-0.5">
+                <div class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold">Hull Attitude</div>
+                <div class="mono text-slate-200">Roll: <span id="gauge-roll" class="text-sky-400">+1.2°</span></div>
+                <div class="mono text-slate-200">Pitch: <span id="gauge-pitch" class="text-sky-400">-2.7°</span></div>
+            </div>
+        </div>
+
+        <!-- Right: Rudder Helm Control -->
+        <div class="hud-panel rounded-2xl p-3 pointer-events-auto flex flex-col sm:w-72">
+            <div class="flex items-center justify-between text-[10px] uppercase tracking-wider mb-1.5">
+                <span class="text-rose-400 font-semibold">Port 35°</span>
+                <span class="text-slate-300 font-semibold">Rudder: <span id="hud-rudder" class="mono text-sky-400">0°</span></span>
+                <span class="text-emerald-400 font-semibold">Stbd 35°</span>
+            </div>
+            <div class="flex items-center gap-2">
+                <input id="slider-rudder" type="range" min="-35" max="35" step="1" value="0" class="flex-1">
+                <button id="amidships-btn" class="hud-btn rounded-lg px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-slate-300" title="Center Rudder (Space)">Mid</button>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+    /**
+     * ============================================================================
+     * OCEANIC HORIZON — 3D REALISTIC WAVE & SHIP PHYSICS SIMULATOR
+     * ============================================================================
+     * Architecture:
+     * 1. Synchronized Gerstner Wave Engine:
+     *    Identical 8-wave directional Gerstner superposition implemented in both
+     *    GLSL (Vertex + Fragment Shader for 60fps surface displacement, analytical
+     *    normals, Jacobian foam folding, and subsurface scattering) and JavaScript
+     *    (exact CPU evaluation for multi-point hull buoyancy physics).
+     * 2. Procedural 3D Research Vessel (R/V Poseidon):
+     *    Detailed hull with bulbous bow, flared sheer, teak/steel decks, multi-tier
+     *    superstructure, illuminated bridge windows, rotating radar scanner, funnel,
+     *    A-frame crane, navigation lights (port red, starboard green, masthead white),
+     *    and forward searchlight spotlights.
+     * 3. Multi-Point Hydrostatic & Hydrodynamic Buoyancy Solver:
+     *    Samples 12 hull stations (keel, bow, stern, port/starboard chines) to
+     *    compute submerged volume, heave force, pitch/roll righting moments,
+     *    wave slope alignment, hydrodynamic drag, and rudder turning torque.
+     * 4. Dynamic Kelvin Wake & Bow Spray Particle System:
+     *    GPU-accelerated point sprites spawning along the hull's waterline and
+     *    propeller wash, expanding into V-shaped turbulent foam trails.
+     * ============================================================================
+     */
+
+    (function () {
+        'use strict';
+
+        // ------------------------------------------------------------------------
+        // 1. GLOBAL SIMULATION STATE & PARAMETERS
+        // ------------------------------------------------------------------------
+        const simState = {
+            mode: '3d',             // '3d' or '2d'
+            time: 0,
+            waveAmplitude: 1.8,     // Overall wave height multiplier (meters)
+            choppyness: 0.55,       // Gerstner steepness Q factor
+            windDirectionDeg: 45,   // Wind direction in degrees
+            windDirRad: Math.PI / 4,
+            timeOfDay: 'golden',
+            cameraMode: 'orbit',
+            baseSwellEnabled: true,
+
+            // 2D Custom Wave Maker State
+            tool2D: 'sculpt',       // 'sculpt', 'push', 'dragShip'
+            showOrbitals: true,
+            showVectors: true,
+            paddleActive: true,
+            paddleAmp: 1.4,
+            paddleFreq: 0.32,
+            paddlePhase: 0,
+
+            // User-configurable custom harmonic wave layers (synced to both 2D and 3D!)
+            customHarmonics: [
+                { id: 1, name: 'Primary Swell', amp: 1.1, wavelength: 42.0, speed: 1.0, steepness: 0.55 },
+                { id: 2, name: 'Cross Chop',    amp: 0.45, wavelength: 14.0, speed: 1.25, steepness: 0.65 }
+            ],
+            
+            // Ship Controls
+            throttle: 0.7,          // -0.5 to 1.0
+            rudderAngleDeg: 0,      // -35 to +35 degrees
+            
+            // Ship Physics Kinematics
+            pos: new THREE.Vector3(0, 0, 0),
+            vel: new THREE.Vector3(0, 0, 0),
+            heading: 0,             // Radians (0 = -Z North)
+            yawRate: 0,
+            pitch: 0,
+            roll: 0,
+            pitchVel: 0,
+            rollVel: 0,
+            heaveVel: 0,
+            speedKnots: 0
+        };
+
+        // 1D Dynamic Shallow-Water / Dispersive Wave Field for 2D Sculpting, Rogue Waves & Paddle
+        const TANK_NODES = 360;
+        const TANK_SPAN = 220.0; // meters (-110m to +110m around ship)
+        const dynamicWaveHeight = new Float32Array(TANK_NODES);
+        const dynamicWaveVel = new Float32Array(TANK_NODES);
+
+        function stepDynamicWaveField(dt) {
+            const dx = TANK_SPAN / (TANK_NODES - 1);
+            const c = 7.8; // Phase propagation speed (m/s)
+            const c2 = c * c;
+            const damping = 0.9965;
+
+            // Left boundary: Oscillating Hydraulic Wavemaker Paddle
+            if (simState.paddleActive && simState.paddleAmp > 0.01) {
+                simState.paddlePhase += dt * simState.paddleFreq * Math.PI * 2.0;
+                const paddleY = Math.sin(simState.paddlePhase) * simState.paddleAmp;
+                dynamicWaveHeight[0] = paddleY;
+                dynamicWaveHeight[1] = paddleY * 0.96;
+                dynamicWaveVel[0] = 0;
+            } else {
+                dynamicWaveHeight[0] *= 0.94;
+            }
+
+            // Right boundary: Absorbing beach sponge layer to prevent reflections
+            for (let i = TANK_NODES - 18; i < TANK_NODES; i++) {
+                const sponge = 1.0 - ((i - (TANK_NODES - 18)) / 18) * 0.08;
+                dynamicWaveHeight[i] *= sponge;
+                dynamicWaveVel[i] *= sponge;
+            }
+
+            // Explicit finite-difference wave equation integration (2 substeps for stability)
+            const subSteps = 2;
+            const subDt = dt / subSteps;
+            for (let s = 0; s < subSteps; s++) {
+                for (let i = 1; i < TANK_NODES - 1; i++) {
+                    const laplacian = (dynamicWaveHeight[i - 1] - 2.0 * dynamicWaveHeight[i] + dynamicWaveHeight[i + 1]) / (dx * dx);
+                    dynamicWaveVel[i] = (dynamicWaveVel[i] + c2 * laplacian * subDt) * damping;
+                }
+                for (let i = 1; i < TANK_NODES - 1; i++) {
+                    dynamicWaveHeight[i] += dynamicWaveVel[i] * subDt;
+                }
+            }
+        }
+
+        function sampleDynamicWaveAtOffset(relX) {
+            // Maps relative longitudinal position [-TANK_SPAN/2, +TANK_SPAN/2] to dynamic wave buffer
+            const u = (relX + TANK_SPAN * 0.5) / TANK_SPAN;
+            if (u <= 0 || u >= 1) return 0;
+            const fIdx = u * (TANK_NODES - 1);
+            const i0 = Math.floor(fIdx);
+            const i1 = Math.min(TANK_NODES - 1, i0 + 1);
+            const frac = fIdx - i0;
+            return dynamicWaveHeight[i0] * (1.0 - frac) + dynamicWaveHeight[i1] * frac;
+        }
+
+        function injectWaveImpulse(relX, amplitude, widthMeters, velocityBias = 0) {
+            const dx = TANK_SPAN / (TANK_NODES - 1);
+            for (let i = 2; i < TANK_NODES - 2; i++) {
+                const nodeX = -TANK_SPAN * 0.5 + i * dx;
+                const dist = nodeX - relX;
+                const gauss = Math.exp(-(dist * dist) / (2.0 * widthMeters * widthMeters));
+                if (gauss > 0.005) {
+                    dynamicWaveHeight[i] += amplitude * gauss;
+                    dynamicWaveVel[i] += velocityBias * gauss;
+                }
+            }
+        }
+
+        // 8 Directional Gerstner Wave Components (shared between CPU & GPU)
+        // [dirX, dirZ, steepness, wavelength, speedMult]
+        const BASE_WAVES = [
+            { angleOffset: 0.00,  steepness: 0.24, wavelength: 68.0, speed: 1.00 },
+            { angleOffset: 0.28,  steepness: 0.20, wavelength: 46.0, speed: 1.05 },
+            { angleOffset: -0.32, steepness: 0.18, wavelength: 34.0, speed: 1.10 },
+            { angleOffset: 0.14,  steepness: 0.15, wavelength: 23.0, speed: 1.15 },
+            { angleOffset: -0.55, steepness: 0.12, wavelength: 16.5, speed: 1.20 },
+            { angleOffset: 0.65,  steepness: 0.10, wavelength: 11.5, speed: 1.25 },
+            { angleOffset: -0.18, steepness: 0.08, wavelength: 7.8,  speed: 1.30 },
+            { angleOffset: 0.42,  steepness: 0.06, wavelength: 5.2,  speed: 1.35 }
+        ];
+
+        // GPU Uniforms shared with Ocean Shader (includes up to 4 custom harmonics from 2D studio)
+        const oceanUniforms = {
+            uTime: { value: 0 },
+            uWaveAmp: { value: simState.waveAmplitude },
+            uChoppy: { value: simState.choppyness },
+            uWindAngle: { value: simState.windDirRad },
+            uBaseSwell: { value: 1.0 },
+            uCustomWaves: { value: [
+                1.1, 42.0, 1.0, 0.55,
+                0.45, 14.0, 1.25, 0.65,
+                0.0, 20.0, 1.0, 0.0,
+                0.0, 20.0, 1.0, 0.0
+            ]},
+            uShipPos: { value: new THREE.Vector3() },
+            uShipHeading: { value: 0 },
+            uShipSpeed: { value: 0 },
+            uSunDir: { value: new THREE.Vector3(0.6, 0.25, -0.75).normalize() },
+            uSunColor: { value: new THREE.Color(0xffb469) },
+            uSkyTopColor: { value: new THREE.Color(0x1b4978) },
+            uSkyHorizonColor: { value: new THREE.Color(0xf4a261) },
+            uDeepWaterColor: { value: new THREE.Color(0x031926) },
+            uShallowWaterColor: { value: new THREE.Color(0x0d5c75) },
+            uFogColor: { value: new THREE.Color(0xe29568) },
+            uFogDensity: { value: 0.0014 }
+        };
+
+        function syncCustomHarmonicsToUniforms() {
+            const arr = oceanUniforms.uCustomWaves.value;
+            for (let i = 0; i < 4; i++) {
+                const h = simState.customHarmonics[i];
+                const base = i * 4;
+                if (h) {
+                    arr[base] = h.amp;
+                    arr[base + 1] = h.wavelength;
+                    arr[base + 2] = h.speed;
+                    arr[base + 3] = h.steepness;
+                } else {
+                    arr[base] = 0.0;
+                    arr[base + 1] = 20.0;
+                    arr[base + 2] = 1.0;
+                    arr[base + 3] = 0.0;
+                }
+            }
+        }
+
+        // ------------------------------------------------------------------------
+        // 2. CPU GERSTNER + CUSTOM HARMONICS EVALUATOR (Matches GLSL Shader)
+        // ------------------------------------------------------------------------
+        function evaluateGerstnerSurface(x, z, time) {
+            let dispX = 0;
+            let dispY = 0;
+            let dispZ = 0;
+
+            let dHx = 0;
+            let dHz = 0;
+
+            const ampScale = simState.waveAmplitude / 1.8;
+            const steepScale = simState.choppyness / 0.55;
+            const baseAngle = simState.windDirRad;
+            const g = 9.81;
+
+            if (simState.baseSwellEnabled) {
+                for (let i = 0; i < BASE_WAVES.length; i++) {
+                    const w = BASE_WAVES[i];
+                    const theta = baseAngle + w.angleOffset;
+                    const dx = Math.cos(theta);
+                    const dz = Math.sin(theta);
+
+                    const k = (2.0 * Math.PI) / w.wavelength;
+                    const c = Math.sqrt(g / k) * w.speed;
+                    const a = (w.steepness / k) * ampScale * 0.52;
+                    const q = Math.min(0.85, w.steepness * steepScale);
+
+                    const phase = k * (dx * x + dz * z) - k * c * time;
+                    const sinP = Math.sin(phase);
+                    const cosP = Math.cos(phase);
+
+                    dispX += dx * (q * a * cosP);
+                    dispY += a * sinP;
+                    dispZ += dz * (q * a * cosP);
+
+                    const wa = k * a;
+                    dHx += dx * wa * cosP;
+                    dHz += dz * wa * cosP;
+                }
+            }
+
+            // Add Custom Harmonics from 2D Wave Maker Studio
+            const cDx = Math.cos(baseAngle);
+            const cDz = Math.sin(baseAngle);
+            for (let i = 0; i < simState.customHarmonics.length; i++) {
+                const cw = simState.customHarmonics[i];
+                if (!cw || cw.amp <= 0.001) continue;
+                const k = (2.0 * Math.PI) / Math.max(2.0, cw.wavelength);
+                const c = Math.sqrt(g / k) * cw.speed;
+                const a = cw.amp;
+                const q = Math.min(0.9, cw.steepness / Math.max(0.2, k * a));
+
+                const phase = k * (cDx * x + cDz * z) - k * c * time;
+                const sinP = Math.sin(phase);
+                const cosP = Math.cos(phase);
+
+                dispX += cDx * (q * a * cosP);
+                dispY += a * sinP;
+                dispZ += cDz * (q * a * cosP);
+
+                const wa = k * a;
+                dHx += cDx * wa * cosP;
+                dHz += cDz * wa * cosP;
+            }
+
+            const normal = new THREE.Vector3(-dHx, 1.0, -dHz).normalize();
+            return {
+                displacement: new THREE.Vector3(dispX, dispY, dispZ),
+                height: dispY,
+                normal: normal
+            };
+        }
+
+        // Iterative lookup to find exact wave height at world (worldX, worldZ) accounting for horizontal Gerstner shift
+        function getWaterHeightAtWorldXZ(worldX, worldZ, time) {
+            let sampleX = worldX;
+            let sampleZ = worldZ;
+            for (let iter = 0; iter < 2; iter++) {
+                const res = evaluateGerstnerSurface(sampleX, sampleZ, time);
+                sampleX = worldX - res.displacement.x;
+                sampleZ = worldZ - res.displacement.z;
+            }
+            const baseRes = evaluateGerstnerSurface(sampleX, sampleZ, time);
+
+            // Include dynamic 2D sculpted/paddle waves projected along the ship's longitudinal axis
+            const relX = worldX - simState.pos.x;
+            const relZ = worldZ - simState.pos.z;
+            const forwardDist = -(relX * (-Math.sin(simState.heading)) + relZ * (-Math.cos(simState.heading)));
+            const dynH = sampleDynamicWaveAtOffset(forwardDist);
+            baseRes.height += dynH;
+            baseRes.displacement.y += dynH;
+            return baseRes;
+        }
+
+        // ------------------------------------------------------------------------
+        // 3. SCENE, RENDERER & ATMOSPHERIC SKY SETUP
+        // ------------------------------------------------------------------------
+        const container = document.getElementById('canvas-container');
+        const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.toneMapping = THREE.ACESFilmicToneMapping;
+        renderer.toneMappingExposure = 1.08;
+        container.appendChild(renderer.domElement);
+
+        const scene = new THREE.Scene();
+        scene.fog = new THREE.FogExp2(oceanUniforms.uFogColor.value.getHex(), oceanUniforms.uFogDensity.value);
+
+        const camera = new THREE.PerspectiveCamera(52, window.innerWidth / window.innerHeight, 0.4, 2800);
+        camera.position.set(28, 12, 34);
+
+        // Lighting
+        const hemiLight = new THREE.HemisphereLight(0x8ecae6, 0x0a2538, 0.75);
+        scene.add(hemiLight);
+
+        const sunLight = new THREE.DirectionalLight(0xffb469, 2.2);
+        sunLight.position.set(120, 50, -150);
+        scene.add(sunLight);
+
+        // Procedural Sky Dome with Rayleigh/Mie Sun Disc Shader
+        const skyGeo = new THREE.SphereGeometry(2200, 32, 20);
+        const skyMat = new THREE.ShaderMaterial({
+            side: THREE.BackSide,
+            depthWrite: false,
+            uniforms: {
+                uTopColor: oceanUniforms.uSkyTopColor,
+                uHorizonColor: oceanUniforms.uSkyHorizonColor,
+                uSunDir: oceanUniforms.uSunDir,
+                uSunColor: oceanUniforms.uSunColor
+            },
+            vertexShader: `
+                varying vec3 vWorldPos;
+                void main() {
+                    vec4 wp = modelMatrix * vec4(position, 1.0);
+                    vWorldPos = wp.xyz;
+                    gl_Position = projectionMatrix * viewMatrix * wp;
+                }
+            `,
+            fragmentShader: `
+                varying vec3 vWorldPos;
+                uniform vec3 uTopColor;
+                uniform vec3 uHorizonColor;
+                uniform vec3 uSunDir;
+                uniform vec3 uSunColor;
+
+                void main() {
+                    vec3 dir = normalize(vWorldPos);
+                    float h = clamp(dir.y, 0.0, 1.0);
+                    
+                    // Smooth atmospheric gradient
+                    float horizonCurve = pow(1.0 - h, 2.6);
+                    vec3 sky = mix(uTopColor, uHorizonColor, horizonCurve);
+
+                    // Solar/Lunar disc and Mie scattering halo
+                    float sunDot = max(dot(dir, normalize(uSunDir)), 0.0);
+                    float halo = pow(sunDot, 12.0) * 0.38 + pow(sunDot, 120.0) * 0.85;
+                    float disc = smoothstep(0.9988, 0.9996, sunDot) * 2.5;
+                    
+                    sky += uSunColor * (halo + disc);
+
+                    // Below horizon blend
+                    if (dir.y < 0.0) {
+                        sky = mix(uHorizonColor, uHorizonColor * 0.35, clamp(-dir.y * 6.0, 0.0, 1.0));
+                    }
+
+                    gl_FragColor = vec4(sky, 1.0);
+                }
+            `
+        });
+        const skyDome = new THREE.Mesh(skyGeo, skyMat);
+        scene.add(skyDome);
+
+        // ------------------------------------------------------------------------
+        // 4. HIGH-DETAIL GLSL OCEAN SURFACE MESH
+        // ------------------------------------------------------------------------
+        // High-density inner grid that follows the ship smoothly while snapping to world grid
+        const oceanGeo = new THREE.PlaneGeometry(1400, 1400, 260, 260);
+        oceanGeo.rotateX(-Math.PI / 2);
+
+        const oceanMat = new THREE.ShaderMaterial({
+            uniforms: oceanUniforms,
+            vertexShader: `
+                uniform float uTime;
+                uniform float uWaveAmp;
+                uniform float uChoppy;
+                uniform float uWindAngle;
+                uniform float uBaseSwell;
+                uniform vec4 uCustomWaves[4];
+
+                varying vec3 vWorldPos;
+                varying vec3 vNormal;
+                varying float vJacobian;
+                varying float vCrestFactor;
+
+                // 8 Gerstner Waves + 4 Custom Studio Harmonics
+                void computeGerstner(vec2 posXZ, out vec3 offset, out vec3 normal, out float foamFold) {
+                    offset = vec3(0.0);
+                    vec3 tangent = vec3(1.0, 0.0, 0.0);
+                    vec3 binormal = vec3(0.0, 0.0, 1.0);
+                    foamFold = 0.0;
+
+                    float ampScale = uWaveAmp / 1.8;
+                    float steepScale = uChoppy / 0.55;
+                    float g = 9.81;
+
+                    float angles[8];
+                    angles[0] = 0.00;  angles[1] = 0.28;  angles[2] = -0.32; angles[3] = 0.14;
+                    angles[4] = -0.55; angles[5] = 0.65;  angles[6] = -0.18; angles[7] = 0.42;
+
+                    float steepnesses[8];
+                    steepnesses[0] = 0.24; steepnesses[1] = 0.20; steepnesses[2] = 0.18; steepnesses[3] = 0.15;
+                    steepnesses[4] = 0.12; steepnesses[5] = 0.10; steepnesses[6] = 0.08; steepnesses[7] = 0.06;
+
+                    float wavelengths[8];
+                    wavelengths[0] = 68.0; wavelengths[1] = 46.0; wavelengths[2] = 34.0; wavelengths[3] = 23.0;
+                    wavelengths[4] = 16.5; wavelengths[5] = 11.5; wavelengths[6] = 7.8;  wavelengths[7] = 5.2;
+
+                    float speeds[8];
+                    speeds[0] = 1.00; speeds[1] = 1.05; speeds[2] = 1.10; speeds[3] = 1.15;
+                    speeds[4] = 1.20; speeds[5] = 1.25; speeds[6] = 1.30; speeds[7] = 1.35;
+
+                    if (uBaseSwell > 0.5) {
+                        for (int i = 0; i < 8; i++) {
+                            float theta = uWindAngle + angles[i];
+                            vec2 d = vec2(cos(theta), sin(theta));
+                            float k = 6.2831853 / wavelengths[i];
+                            float c = sqrt(g / k) * speeds[i];
+                            float a = (steepnesses[i] / k) * ampScale * 0.52;
+                            float q = min(0.85, steepnesses[i] * steepScale);
+
+                            float phase = k * dot(d, posXZ) - k * c * uTime;
+                            float sinP = sin(phase);
+                            float cosP = cos(phase);
+
+                            offset.x += d.x * (q * a * cosP);
+                            offset.y += a * sinP;
+                            offset.z += d.y * (q * a * cosP);
+
+                            float wa = k * a;
+                            float qwaSin = q * wa * sinP;
+                            float waCos = wa * cosP;
+
+                            tangent += vec3(-d.x * d.x * qwaSin, d.x * waCos, -d.x * d.y * qwaSin);
+                            binormal += vec3(-d.x * d.y * qwaSin, d.y * waCos, -d.y * d.y * qwaSin);
+                            foamFold += q * sinP * (steepnesses[i] * 2.2);
+                        }
+                    }
+
+                    // Custom Wave Maker Harmonics (uCustomWaves[i] = vec4(amp, wavelength, speed, steepness))
+                    vec2 cd = vec2(cos(uWindAngle), sin(uWindAngle));
+                    for (int j = 0; j < 4; j++) {
+                        vec4 cw = uCustomWaves[j];
+                        if (cw.x > 0.001) {
+                            float k = 6.2831853 / max(2.0, cw.y);
+                            float c = sqrt(g / k) * cw.z;
+                            float a = cw.x;
+                            float q = min(0.9, cw.w / max(0.2, k * a));
+
+                            float phase = k * dot(cd, posXZ) - k * c * uTime;
+                            float sinP = sin(phase);
+                            float cosP = cos(phase);
+
+                            offset.x += cd.x * (q * a * cosP);
+                            offset.y += a * sinP;
+                            offset.z += cd.y * (q * a * cosP);
+
+                            float wa = k * a;
+                            float qwaSin = q * wa * sinP;
+                            float waCos = wa * cosP;
+
+                            tangent += vec3(-cd.x * cd.x * qwaSin, cd.x * waCos, -cd.x * cd.y * qwaSin);
+                            binormal += vec3(-cd.x * cd.y * qwaSin, cd.y * waCos, -cd.y * cd.y * qwaSin);
+                            foamFold += cw.w * sinP * 0.45;
+                        }
+                    }
+
+                    normal = normalize(cross(binormal, tangent));
+                }
+
+                void main() {
+                    vec4 worldBase = modelMatrix * vec4(position, 1.0);
+                    
+                    // Distance attenuation at far horizon so horizon line stays crisp
+                    float distFromCam = length(worldBase.xz - cameraPosition.xz);
+                    float horizonDamp = 1.0 - smoothstep(260.0, 680.0, distFromCam);
+
+                    vec3 offset;
+                    vec3 norm;
+                    float foamFold;
+                    computeGerstner(worldBase.xz, offset, norm, foamFold);
+
+                    worldBase.xyz += offset * horizonDamp;
+                    vWorldPos = worldBase.xyz;
+                    vNormal = normalize(mix(vec3(0.0, 1.0, 0.0), norm, horizonDamp));
+                    vJacobian = foamFold * horizonDamp;
+                    vCrestFactor = offset.y / max(uWaveAmp, 0.5);
+
+                    gl_Position = projectionMatrix * viewMatrix * worldBase;
+                }
+            `,
+            fragmentShader: `
+                uniform float uTime;
+                uniform float uWaveAmp;
+                uniform float uChoppy;
+                uniform vec3 uSunDir;
+                uniform vec3 uSunColor;
+                uniform vec3 uSkyTopColor;
+                uniform vec3 uSkyHorizonColor;
+                uniform vec3 uDeepWaterColor;
+                uniform vec3 uShallowWaterColor;
+                uniform vec3 uFogColor;
+                uniform float uFogDensity;
+                uniform vec3 uShipPos;
+                uniform float uShipHeading;
+                uniform float uShipSpeed;
+
+                varying vec3 vWorldPos;
+                varying vec3 vNormal;
+                varying float vJacobian;
+                varying float vCrestFactor;
+
+                // Procedural multi-octave micro-ripple normal & cellular foam noise
+                float hash21(vec2 p) {
+                    p = fract(p * vec2(123.34, 456.21));
+                    p += dot(p, p + 45.32);
+                    return fract(p.x * p.y);
+                }
+
+                float valueNoise(vec2 p) {
+                    vec2 i = floor(p);
+                    vec2 f = fract(p);
+                    f = f * f * (3.0 - 2.0 * f);
+                    float a = hash21(i);
+                    float b = hash21(i + vec2(1.0, 0.0));
+                    float c = hash21(i + vec2(0.0, 1.0));
+                    float d = hash21(i + vec2(1.0, 1.0));
+                    return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
+                }
+
+                float fbm(vec2 p) {
+                    float v = 0.0;
+                    float amp = 0.5;
+                    for (int i = 0; i < 4; i++) {
+                        v += amp * valueNoise(p);
+                        p = p * 2.03 + vec2(17.1, 31.4);
+                        amp *= 0.5;
+                    }
+                    return v;
+                }
+
+                void main() {
+                    vec3 viewVec = cameraPosition - vWorldPos;
+                    float dist = length(viewVec);
+                    vec3 V = viewVec / max(dist, 0.001);
+                    vec3 L = normalize(uSunDir);
+
+                    // Fine capillary wave detail fading with distance
+                    float detailFade = 1.0 - smoothstep(20.0, 220.0, dist);
+                    vec2 uv1 = vWorldPos.xz * 0.42 + vec2(uTime * 0.65, -uTime * 0.45);
+                    vec2 uv2 = vWorldPos.xz * 1.15 + vec2(-uTime * 0.55, uTime * 0.85);
+                    float n1 = fbm(uv1);
+                    float n2 = fbm(uv2);
+                    vec3 microNormal = vec3((n1 - 0.5) * 0.24, 1.0, (n2 - 0.5) * 0.24);
+                    vec3 N = normalize(vNormal + vec3(microNormal.x, 0.0, microNormal.z) * detailFade);
+
+                    // Schlick Fresnel reflection coefficient
+                    float cosTheta = clamp(dot(N, V), 0.0, 1.0);
+                    float fresnel = 0.02 + 0.98 * pow(1.0 - cosTheta, 5.0);
+
+                    // Sky reflection color
+                    vec3 R = reflect(-V, N);
+                    float reflH = clamp(R.y, 0.0, 1.0);
+                    vec3 skyRefl = mix(uSkyHorizonColor, uSkyTopColor, pow(reflH, 0.6));
+
+                    // Subsurface scattering (turquoise glow when sun shines through thin wave crests)
+                    float sssMask = pow(clamp(dot(V, -L + N * 0.65), 0.0, 1.0), 3.0) * clamp(vCrestFactor + 0.4, 0.0, 1.2);
+                    vec3 waterBody = mix(uDeepWaterColor, uShallowWaterColor, clamp(vCrestFactor * 0.45 + 0.25, 0.0, 1.0));
+                    waterBody += vec3(0.04, 0.36, 0.38) * sssMask * uSunColor * 1.4;
+
+                    // Combine refracted water body and Fresnel sky reflection
+                    vec3 color = mix(waterBody, skyRefl, clamp(fresnel * 0.92, 0.0, 0.96));
+
+                    // Crisp Sun Specular Glint (Blinn-Phong dual lobe)
+                    vec3 H = normalize(L + V);
+                    float NdotH = max(dot(N, H), 0.0);
+                    float specTight = pow(NdotH, 380.0) * 3.2;
+                    float specBroad = pow(NdotH, 36.0) * 0.22;
+                    color += uSunColor * (specTight + specBroad);
+
+                    // Dynamic Whitecap Foam on Steep Wave Peaks
+                    float foamNoise = fbm(vWorldPos.xz * 0.85 + vec2(uTime * 0.25, uTime * 0.18));
+                    float crestThreshold = mix(0.62, 0.26, clamp(uChoppy, 0.0, 1.0));
+                    float crestFoam = smoothstep(crestThreshold, crestThreshold + 0.35, vJacobian + foamNoise * 0.38);
+
+                    // Kelvin Wake & Hull Foam Interaction in Ship Local Coordinates
+                    vec2 relXZ = vWorldPos.xz - uShipPos.xz;
+                    float cH = cos(-uShipHeading);
+                    float sH = sin(-uShipHeading);
+                    // Local space: -Z is forward (bow), +Z is aft (stern)
+                    vec2 localShip = vec2(relXZ.x * cH - relXZ.y * sH, relXZ.x * sH + relXZ.y * cH);
+
+                    float hullFoam = 0.0;
+                    float speedFactor = clamp(abs(uShipSpeed) / 14.0, 0.15, 1.0);
+                    // Hull waterline collar foam
+                    float hullDist = length(vec2(localShip.x / 3.4, localShip.y / 16.5));
+                    if (hullDist < 1.35 && hullDist > 0.72) {
+                        float collar = 1.0 - smoothstep(0.85, 1.32, hullDist);
+                        hullFoam = max(hullFoam, collar * (0.55 + 0.45 * foamNoise) * (0.4 + 0.6 * speedFactor));
+                    }
+                    // Trailing Kelvin V-wake & propeller wash behind stern (localShip.y > 12.0)
+                    if (localShip.y > 10.0 && localShip.y < 145.0) {
+                        float wakeDist = localShip.y - 10.0;
+                        float wakeHalfWidth = 2.0 + wakeDist * 0.24;
+                        float normX = abs(localShip.x) / wakeHalfWidth;
+                        if (normX < 1.2) {
+                            float fadeLong = 1.0 - smoothstep(10.0, 145.0, localShip.y);
+                            // V-arms + turbulent center prop wash
+                            float vArm = smoothstep(0.55, 0.88, normX) * (1.0 - smoothstep(0.88, 1.15, normX));
+                            float centerWash = (1.0 - smoothstep(0.0, 0.42, normX)) * 0.85;
+                            float wakePattern = max(vArm * 0.9, centerWash) * fadeLong * speedFactor;
+                            hullFoam = max(hullFoam, wakePattern * smoothstep(0.25, 0.75, foamNoise + 0.25));
+                        }
+                    }
+
+                    float totalFoam = clamp(crestFoam * 0.85 + hullFoam, 0.0, 1.0);
+                    vec3 foamAlbedo = mix(vec3(0.82, 0.88, 0.92), vec3(1.0), clamp(dot(N, L) * 0.5 + 0.5, 0.0, 1.0));
+                    color = mix(color, foamAlbedo, totalFoam * 0.88);
+
+                    // Exponential Distance Fog blending seamlessly into sky horizon
+                    float fogFactor = 1.0 - exp(-uFogDensity * uFogDensity * dist * dist);
+                    color = mix(color, uFogColor, clamp(fogFactor, 0.0, 1.0));
+
+                    gl_FragColor = vec4(color, 1.0);
+                }
+            `
+        });
+
+        const oceanMesh = new THREE.Mesh(oceanGeo, oceanMat);
+        oceanMesh.frustumCulled = false;
+        scene.add(oceanMesh);
+
+        // ------------------------------------------------------------------------
+        // 5. PROCEDURAL 3D RESEARCH & EXPEDITION SHIP ("R/V POSEIDON")
+        // ------------------------------------------------------------------------
+        const shipGroup = new THREE.Group();
+        scene.add(shipGroup);
+
+        // Materials
+        const hullNavyMat = new THREE.MeshStandardMaterial({ color: 0x162b42, roughness: 0.48, metalness: 0.35 });
+        const hullRedMat = new THREE.MeshStandardMaterial({ color: 0x8b2626, roughness: 0.55, metalness: 0.2 });
+        const bootTopWhiteMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.4, metalness: 0.1 });
+        const superWhiteMat = new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.38, metalness: 0.15 });
+        const deckTeakMat = new THREE.MeshStandardMaterial({ color: 0x3b4d59, roughness: 0.75, metalness: 0.15 });
+        const accentOrangeMat = new THREE.MeshStandardMaterial({ color: 0xe85d04, roughness: 0.4, metalness: 0.2 });
+        const darkMetalMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.45, metalness: 0.7 });
+        const bridgeGlassMat = new THREE.MeshStandardMaterial({
+            color: 0x0f172a,
+            emissive: 0x38bdf8,
+            emissiveIntensity: 0.35,
+            roughness: 0.15,
+            metalness: 0.85
+        });
+
+        // Build sculpted ship hull using extruded/lofted stations along Z (-16.5 Bow to +15.5 Stern)
+        function buildShipHull() {
+            const hullContainer = new THREE.Group();
+
+            // Procedural Hull Geometry via Cross-Section Stations
+            const stations = [
+                { z: -16.8, halfBeam: 0.05, keelY: -0.6, deckY: 3.3, flare: 0.4 },  // Sharp Bow Stem
+                { z: -14.5, halfBeam: 1.15, keelY: -1.7, deckY: 3.1, flare: 0.7 },  // Forward Bow
+                { z: -11.0, halfBeam: 2.35, keelY: -2.1, deckY: 2.8, flare: 0.5 },  // Forebody
+                { z: -6.0,  halfBeam: 3.05, keelY: -2.2, deckY: 2.4, flare: 0.25 }, // Forward Midbody
+                { z: 0.0,   halfBeam: 3.20, keelY: -2.2, deckY: 2.3, flare: 0.15 }, // Midships
+                { z: 6.5,   halfBeam: 3.15, keelY: -2.2, deckY: 2.3, flare: 0.15 }, // Aft Midbody
+                { z: 12.0,  halfBeam: 2.85, keelY: -1.9, deckY: 2.3, flare: 0.2 },  // Quarter
+                { z: 15.4,  halfBeam: 2.45, keelY: -1.3, deckY: 2.35, flare: 0.15 } // Transom Stern
+            ];
+
+            const rows = 9; // Vertical profile points per station
+            const positions = [];
+            const colors = [];
+            const indices = [];
+
+            const cRed = new THREE.Color(0x8b2626);
+            const cWhite = new THREE.Color(0xf1f5f9);
+            const cNavy = new THREE.Color(0x162b42);
+
+            for (let s = 0; s < stations.length; s++) {
+                const st = stations[s];
+                for (let r = 0; r < rows; r++) {
+                    const t = r / (rows - 1); // 0 = keel, 1 = sheer deck edge
+                    // Bilge curve profile
+                    const widthProfile = Math.pow(Math.sin(t * Math.PI * 0.5), 0.55) + st.flare * Math.pow(t, 2.2);
+                    const x = st.halfBeam * Math.min(widthProfile, 1.18);
+                    const y = THREE.MathUtils.lerp(st.keelY, st.deckY, t);
+
+                    // Port (-X) and Starboard (+X) vertices
+                    positions.push(-x, y, st.z);
+                    positions.push(x, y, st.z);
+
+                    // Vertex coloring by waterline draft
+                    let col = cNavy;
+                    if (y < -0.25) col = cRed;
+                    else if (y < 0.18) col = cWhite;
+
+                    colors.push(col.r, col.g, col.b);
+                    colors.push(col.r, col.g, col.b);
+                }
+            }
+
+            // Stitch hull side quads
+            const stride = rows * 2;
+            for (let s = 0; s < stations.length - 1; s++) {
+                for (let r = 0; r < rows - 1; r++) {
+                    const p0 = s * stride + r * 2;
+                    const p1 = p0 + 1;
+                    const p2 = p0 + 2;
+                    const p3 = p0 + 3;
+
+                    const n0 = (s + 1) * stride + r * 2;
+                    const n1 = n0 + 1;
+                    const n2 = n0 + 2;
+                    const n3 = n0 + 3;
+
+                    // Port side (outward normal -X)
+                    indices.push(p0, n0, p2);
+                    indices.push(p2, n0, n2);
+
+                    // Starboard side (outward normal +X)
+                    indices.push(p1, p3, n1);
+                    indices.push(p3, n3, n1);
+                }
+            }
+
+            // Cap Transom Stern
+            const lastS = (stations.length - 1) * stride;
+            for (let r = 0; r < rows - 1; r++) {
+                const a = lastS + r * 2;
+                const b = a + 1;
+                const c = a + 2;
+                const d = a + 3;
+                indices.push(a, b, c);
+                indices.push(c, b, d);
+            }
+
+            // Cap Main Weather Deck
+            for (let s = 0; s < stations.length - 1; s++) {
+                const topRow = (rows - 1) * 2;
+                const a = s * stride + topRow;
+                const b = a + 1;
+                const c = (s + 1) * stride + topRow;
+                const d = c + 1;
+                indices.push(a, c, b);
+                indices.push(b, c, d);
+            }
+
+            const hullGeo = new THREE.BufferGeometry();
+            hullGeo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+            hullGeo.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+            hullGeo.setIndex(indices);
+            hullGeo.computeVertexNormals();
+
+            const vertexHullMat = new THREE.MeshStandardMaterial({
+                vertexColors: true,
+                roughness: 0.45,
+                metalness: 0.25,
+                side: THREE.DoubleSide
+            });
+
+            const hullMesh = new THREE.Mesh(hullGeo, vertexHullMat);
+            hullContainer.add(hullMesh);
+
+            // Bulbous Bow
+            const bulbGeo = new THREE.SphereGeometry(0.85, 16, 12);
+            bulbGeo.scale(0.75, 0.85, 2.4);
+            const bulbMesh = new THREE.Mesh(bulbGeo, hullRedMat);
+            bulbMesh.position.set(0, -1.35, -16.3);
+            hullContainer.add(bulbMesh);
+
+            // Bulwark / Gunwale Rails along deck edge
+            const railGeo = new THREE.BoxGeometry(0.14, 0.45, 26.0);
+            const portRail = new THREE.Mesh(railGeo, superWhiteMat);
+            portRail.position.set(-3.05, 2.48, 2.2);
+            hullContainer.add(portRail);
+
+            const stbdRail = new THREE.Mesh(railGeo, superWhiteMat);
+            stbdRail.position.set(3.05, 2.48, 2.2);
+            hullContainer.add(stbdRail);
+
+            // Aft Working Deck Overlay
+            const aftDeckGeo = new THREE.BoxGeometry(5.6, 0.12, 13.5);
+            const aftDeck = new THREE.Mesh(aftDeckGeo, deckTeakMat);
+            aftDeck.position.set(0, 2.32, 8.2);
+            hullContainer.add(aftDeck);
+
+            // Foredeck Anchor Winch & Bollards
+            const winch = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.65, 1.1), darkMetalMat);
+            winch.position.set(0, 3.05, -12.2);
+            hullContainer.add(winch);
+
+            return hullContainer;
+        }
+
+        shipGroup.add(buildShipHull());
+
+        // Superstructure, Wheelhouse Bridge, Funnel, Mast & Radar
+        const superGroup = new THREE.Group();
+        shipGroup.add(superGroup);
+
+        // Tier 1: Lower Accommodation Block
+        const tier1 = new THREE.Mesh(new THREE.BoxGeometry(5.2, 2.0, 8.8), superWhiteMat);
+        tier1.position.set(0, 3.3, -2.5);
+        superGroup.add(tier1);
+
+        // Orange Expedition Stripe along Tier 1
+        const stripe = new THREE.Mesh(new THREE.BoxGeometry(5.26, 0.35, 8.84), accentOrangeMat);
+        stripe.position.set(0, 2.85, -2.5);
+        superGroup.add(stripe);
+
+        // Tier 2: Upper Deckhouse
+        const tier2 = new THREE.Mesh(new THREE.BoxGeometry(4.5, 1.7, 6.2), superWhiteMat);
+        tier2.position.set(0, 5.1, -3.2);
+        superGroup.add(tier2);
+
+        // Tier 3: Panoramic Wheelhouse Bridge with Bridge Wings
+        const bridgeCore = new THREE.Mesh(new THREE.BoxGeometry(4.2, 1.55, 3.4), superWhiteMat);
+        bridgeCore.position.set(0, 6.7, -4.3);
+        superGroup.add(bridgeCore);
+
+        const bridgeWings = new THREE.Mesh(new THREE.BoxGeometry(6.6, 0.55, 1.4), superWhiteMat);
+        bridgeWings.position.set(0, 6.25, -4.4);
+        superGroup.add(bridgeWings);
+
+        // Wrap-around Bridge Windows
+        const frontWindow = new THREE.Mesh(new THREE.BoxGeometry(3.95, 0.72, 3.5), bridgeGlassMat);
+        frontWindow.position.set(0, 6.85, -4.35);
+        superGroup.add(frontWindow);
+
+        // Bridge Roof & Main Communications Mast
+        const bridgeRoof = new THREE.Mesh(new THREE.BoxGeometry(4.5, 0.22, 3.8), superWhiteMat);
+        bridgeRoof.position.set(0, 7.55, -4.3);
+        superGroup.add(bridgeRoof);
+
+        const mainMast = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.28, 4.4, 10), superWhiteMat);
+        mainMast.position.set(0, 9.7, -4.1);
+        superGroup.add(mainMast);
+
+        // Rotating Marine Radar Scanner
+        const radarScanner = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.16, 0.24), superWhiteMat);
+        radarScanner.position.set(0, 9.1, -4.1);
+        superGroup.add(radarScanner);
+
+        // Exhaust Funnel / Smokestack
+        const funnelGroup = new THREE.Group();
+        funnelGroup.position.set(0, 6.2, 0.3);
+        const funnelBody = new THREE.Mesh(new THREE.CylinderGeometry(0.65, 0.88, 2.6, 14), accentOrangeMat);
+        funnelBody.scale.set(0.75, 1.0, 1.35);
+        funnelGroup.add(funnelBody);
+        const funnelCap = new THREE.Mesh(new THREE.CylinderGeometry(0.66, 0.66, 0.45, 14), darkMetalMat);
+        funnelCap.scale.set(0.75, 1.0, 1.35);
+        funnelCap.position.y = 1.35;
+        funnelGroup.add(funnelCap);
+        superGroup.add(funnelGroup);
+
+        // Stern Oceanographic A-Frame Crane & RIB Rescue Boat
+        const aFrameLeft = new THREE.Mesh(new THREE.BoxGeometry(0.22, 3.8, 0.25), accentOrangeMat);
+        aFrameLeft.position.set(-2.2, 4.1, 14.6);
+        aFrameLeft.rotation.x = 0.15;
+        superGroup.add(aFrameLeft);
+
+        const aFrameRight = new THREE.Mesh(new THREE.BoxGeometry(0.22, 3.8, 0.25), accentOrangeMat);
+        aFrameRight.position.set(2.2, 4.1, 14.6);
+        aFrameRight.rotation.x = 0.15;
+        superGroup.add(aFrameRight);
+
+        const aFrameTop = new THREE.Mesh(new THREE.BoxGeometry(4.6, 0.25, 0.28), accentOrangeMat);
+        aFrameTop.position.set(0, 5.95, 14.9);
+        superGroup.add(aFrameTop);
+
+        // Navigation Lights & Searchlight Spotlights
+        const portNavLight = new THREE.PointLight(0xff2a4b, 1.8, 16);
+        portNavLight.position.set(-3.25, 6.6, -4.4);
+        shipGroup.add(portNavLight);
+        const portBulb = new THREE.Mesh(new THREE.SphereGeometry(0.12, 8, 8), new THREE.MeshBasicMaterial({ color: 0xff2a4b }));
+        portBulb.position.copy(portNavLight.position);
+        shipGroup.add(portBulb);
+
+        const stbdNavLight = new THREE.PointLight(0x10b981, 1.8, 16);
+        stbdNavLight.position.set(3.25, 6.6, -4.4);
+        shipGroup.add(stbdNavLight);
+        const stbdBulb = new THREE.Mesh(new THREE.SphereGeometry(0.12, 8, 8), new THREE.MeshBasicMaterial({ color: 0x10b981 }));
+        stbdBulb.position.copy(stbdNavLight.position);
+        shipGroup.add(stbdBulb);
+
+        const mastHeadLight = new THREE.PointLight(0xfffbeb, 1.5, 22);
+        mastHeadLight.position.set(0, 11.8, -4.1);
+        shipGroup.add(mastHeadLight);
+        const mastBulb = new THREE.Mesh(new THREE.SphereGeometry(0.13, 8, 8), new THREE.MeshBasicMaterial({ color: 0xfffbeb }));
+        mastBulb.position.copy(mastHeadLight.position);
+        shipGroup.add(mastBulb);
+
+        // Forward Searchlight Spotlight for Night/Storm operations
+        const searchLight = new THREE.SpotLight(0xe0f2fe, 0.0, 140, Math.PI / 6, 0.45, 1.2);
+        searchLight.position.set(0, 7.8, -5.8);
+        const searchTarget = new THREE.Object3D();
+        searchTarget.position.set(0, -1.5, -45.0);
+        shipGroup.add(searchTarget);
+        searchLight.target = searchTarget;
+        shipGroup.add(searchLight);
+
+        // ------------------------------------------------------------------------
+        // 6. DYNAMIC BOW SPRAY & PROPELLER WAKE PARTICLE SYSTEM
+        // ------------------------------------------------------------------------
+        const PARTICLE_COUNT = 650;
+        const pGeo = new THREE.BufferGeometry();
+        const pPositions = new Float32Array(PARTICLE_COUNT * 3);
+        const pAlphas = new Float32Array(PARTICLE_COUNT);
+        const pSizes = new Float32Array(PARTICLE_COUNT);
+        const pData = [];
+
+        for (let i = 0; i < PARTICLE_COUNT; i++) {
+            pPositions[i * 3] = 0;
+            pPositions[i * 3 + 1] = -100;
+            pPositions[i * 3 + 2] = 0;
+            pAlphas[i] = 0;
+            pSizes[i] = 1.0;
+            pData.push({
+                vel: new THREE.Vector3(),
+                life: 0,
+                maxLife: 1,
+                type: i % 3 === 0 ? 'spray' : 'wake'
+            });
+        }
+
+        pGeo.setAttribute('position', new THREE.BufferAttribute(pPositions, 3));
+        pGeo.setAttribute('aAlpha', new THREE.BufferAttribute(pAlphas, 1));
+        pGeo.setAttribute('aSize', new THREE.BufferAttribute(pSizes, 1));
+
+        const pMat = new THREE.ShaderMaterial({
+            transparent: true,
+            depthWrite: false,
+            uniforms: {
+                uColor: { value: new THREE.Color(0xf1f5f9) }
+            },
+            vertexShader: `
+                attribute float aAlpha;
+                attribute float aSize;
+                varying float vAlpha;
+                void main() {
+                    vAlpha = aAlpha;
+                    vec4 mvPos = modelViewMatrix * vec4(position, 1.0);
+                    gl_PointSize = aSize * (280.0 / max(-mvPos.z, 1.0));
+                    gl_Position = projectionMatrix * mvPos;
+                }
+            `,
+            fragmentShader: `
+                uniform vec3 uColor;
+                varying float vAlpha;
+                void main() {
+                    vec2 c = gl_PointCoord - vec2(0.5);
+                    float r = length(c);
+                    if (r > 0.5) discard;
+                    float soft = smoothstep(0.5, 0.08, r);
+                    gl_FragColor = vec4(uColor, soft * vAlpha * 0.65);
+                }
+            `
+        });
+
+        const wakeParticles = new THREE.Points(pGeo, pMat);
+        wakeParticles.frustumCulled = false;
+        scene.add(wakeParticles);
+
+        let particleCursor = 0;
+        const _spawnWorldPos = new THREE.Vector3();
+
+        function spawnWakeParticle(localX, localY, localZ, vx, vy, vz, size, maxLife) {
+            const idx = particleCursor;
+            particleCursor = (particleCursor + 1) % PARTICLE_COUNT;
+
+            _spawnWorldPos.set(localX, localY, localZ).applyMatrix4(shipGroup.matrixWorld);
+            pPositions[idx * 3] = _spawnWorldPos.x;
+            pPositions[idx * 3 + 1] = _spawnWorldPos.y;
+            pPositions[idx * 3 + 2] = _spawnWorldPos.z;
+
+            const p = pData[idx];
+            p.vel.set(vx, vy, vz);
+            p.life = maxLife;
+            p.maxLife = maxLife;
+            pSizes[idx] = size;
+            pAlphas[idx] = 0.85;
+        }
+
+        function updateParticles(dt) {
+            const speedRatio = Math.abs(simState.speedKnots) / 16.0;
+            const forwardDir = new THREE.Vector3(-Math.sin(simState.heading), 0, -Math.cos(simState.heading));
+            const rightDir = new THREE.Vector3(Math.cos(simState.heading), 0, -Math.sin(simState.heading));
+
+            // Spawn bow wave spray when moving forward
+            if (simState.speedKnots > 2.0) {
+                const count = Math.ceil(speedRatio * 4);
+                for (let i = 0; i < count; i++) {
+                    const side = Math.random() < 0.5 ? -1 : 1;
+                    const sprayOut = rightDir.clone().multiplyScalar(side * (2.5 + Math.random() * 3.5) * speedRatio);
+                    const sprayUp = new THREE.Vector3(0, (1.8 + Math.random() * 2.8) * speedRatio * (simState.waveAmplitude * 0.45 + 0.5), 0);
+                    const v = sprayOut.add(sprayUp).addScaledVector(forwardDir, simState.speedKnots * 0.25);
+                    spawnWakeParticle(side * 1.1, 0.3, -14.2 + Math.random() * 2.0, v.x, v.y, v.z, 1.4 + Math.random() * 1.4, 0.75 + Math.random() * 0.5);
+                }
+            }
+
+            // Spawn stern propeller wash bubbles
+            if (Math.abs(simState.throttle) > 0.05) {
+                for (let i = 0; i < 3; i++) {
+                    const spread = (Math.random() - 0.5) * 2.8;
+                    const washVel = forwardDir.clone().multiplyScalar(-simState.throttle * 4.5).addScaledVector(rightDir, (Math.random() - 0.5) * 1.6);
+                    spawnWakeParticle(spread, -0.2, 15.2, washVel.x, 0.2, washVel.z, 2.2 + Math.random() * 2.0, 2.4 + Math.random() * 1.4);
+                }
+            }
+
+            for (let i = 0; i < PARTICLE_COUNT; i++) {
+                const p = pData[i];
+                if (p.life > 0) {
+                    p.life -= dt;
+                    if (p.life <= 0) {
+                        pAlphas[i] = 0;
+                        pPositions[i * 3 + 1] = -100;
+                        continue;
+                    }
+                    // Gravity on airborne spray
+                    if (pPositions[i * 3 + 1] > 0.1) {
+                        p.vel.y -= 9.81 * dt;
+                    } else {
+                        p.vel.y = 0;
+                        p.vel.multiplyScalar(0.96);
+                        pSizes[i] += dt * 1.6; // Wake foam expands
+                    }
+                    pPositions[i * 3] += p.vel.x * dt;
+                    pPositions[i * 3 + 1] += p.vel.y * dt;
+                    pPositions[i * 3 + 2] += p.vel.z * dt;
+                    pAlphas[i] = Math.max(0, (p.life / p.maxLife) * 0.75);
+                }
+            }
+
+            pGeo.attributes.position.needsUpdate = true;
+            pGeo.attributes.aAlpha.needsUpdate = true;
+            pGeo.attributes.aSize.needsUpdate = true;
+        }
+
+        // ------------------------------------------------------------------------
+        // 7. MULTI-POINT HULL BUOYANCY & SHIP KINEMATICS SOLVER
+        // ------------------------------------------------------------------------
+        // 12 Hull buoyancy sampling probes in ship local coordinates
+        const BUOYANCY_PROBES = [
+            { x: 0.0,  z: -15.5, weight: 0.8 }, // Bow stem
+            { x: -1.6, z: -11.5, weight: 1.0 }, // Bow Port
+            { x: 1.6,  z: -11.5, weight: 1.0 }, // Bow Starboard
+            { x: -2.8, z: -5.5,  weight: 1.2 }, // Fore-Mid Port
+            { x: 2.8,  z: -5.5,  weight: 1.2 }, // Fore-Mid Starboard
+            { x: -3.1, z: 0.5,   weight: 1.4 }, // Midships Port
+            { x: 3.1,  z: 0.5,   weight: 1.4 }, // Midships Starboard
+            { x: -2.9, z: 7.0,   weight: 1.2 }, // Aft-Mid Port
+            { x: 2.9,  z: 7.0,   weight: 1.2 }, // Aft-Mid Starboard
+            { x: -2.3, z: 13.5,  weight: 1.0 }, // Quarter Port
+            { x: 2.3,  z: 13.5,  weight: 1.0 }, // Quarter Starboard
+            { x: 0.0,  z: 15.0,  weight: 0.8 }  // Stern Transom
+        ];
+
+        function updateShipPhysics(dt) {
+            // Clamp dt for stability if tab loses focus
+            const step = Math.min(dt, 0.05);
+
+            // 1. Propulsion & Steering Hydrodynamics
+            const forward = new THREE.Vector3(-Math.sin(simState.heading), 0, -Math.cos(simState.heading));
+            const right = new THREE.Vector3(Math.cos(simState.heading), 0, -Math.sin(simState.heading));
+
+            // Forward thrust (max speed ~18 knots = ~9.26 m/s)
+            const maxThrustAccel = 2.6;
+            const thrustForce = simState.throttle * maxThrustAccel;
+            simState.vel.addScaledVector(forward, thrustForce * step);
+
+            // Decompose velocity into forward & lateral (keel resistance prevents sideways drifting)
+            const forwardSpeed = simState.vel.dot(forward);
+            const lateralSpeed = simState.vel.dot(right);
+
+            // Quadratic water drag forward + strong keel lateral damping
+            const dampedForward = forwardSpeed * (1.0 - 0.24 * step);
+            const dampedLateral = lateralSpeed * (1.0 - 2.8 * step);
+            simState.vel.copy(forward).multiplyScalar(dampedForward).addScaledVector(right, dampedLateral);
+
+            // Subtle ocean current drift in wind direction
+            const windDrift = 0.06 * (simState.waveAmplitude / 1.8);
+            simState.vel.x += Math.cos(simState.windDirRad) * windDrift * step;
+            simState.vel.z += Math.sin(simState.windDirRad) * windDrift * step;
+
+            simState.pos.x += simState.vel.x * step;
+            simState.pos.z += simState.vel.z * step;
+            simState.speedKnots = dampedForward * 1.94384; // m/s to Knots
+
+            // Rudder turning torque proportional to water flow over rudder
+            const effectiveFlow = Math.max(Math.abs(dampedForward), Math.abs(simState.throttle) * 2.2);
+            const turnSign = dampedForward >= -0.2 ? 1 : -1;
+            const rudderRad = THREE.MathUtils.degToRad(simState.rudderAngleDeg);
+            const targetYawRate = -rudderRad * 0.24 * (effectiveFlow / 6.0) * turnSign;
+            simState.yawRate = THREE.MathUtils.lerp(simState.yawRate, targetYawRate, step * 2.5);
+            simState.heading += simState.yawRate * step;
+
+            // 2. Multi-Point Buoyancy Force & Torque Integration
+            const cosH = Math.cos(simState.heading);
+            const sinH = Math.sin(simState.heading);
+
+            let totalWeight = 0;
+            let weightedWaterY = 0;
+            let pitchMoment = 0;
+            let rollMoment = 0;
+
+            for (let i = 0; i < BUOYANCY_PROBES.length; i++) {
+                const p = BUOYANCY_PROBES[i];
+                // Transform probe local (x, z) to world XZ
+                const worldX = simState.pos.x + (p.x * cosH + p.z * sinH);
+                const worldZ = simState.pos.z + (-p.x * sinH + p.z * cosH);
+
+                const waveSample = getWaterHeightAtWorldXZ(worldX, worldZ, simState.time);
+                const wY = waveSample.height;
+
+                weightedWaterY += wY * p.weight;
+                totalWeight += p.weight;
+
+                // Local elevation difference creates hydrostatic righting & wave-slope torque
+                const probeCurrentY = simState.pos.y - p.z * Math.sin(simState.pitch) + p.x * Math.sin(simState.roll);
+                const submergence = wY - probeCurrentY;
+
+                // Pitch torque: bow is -z, so positive submergence at bow (-z) pitches bow UP (+pitch)
+                pitchMoment += submergence * (-p.z) * p.weight;
+                // Roll torque: starboard is +x, so positive submergence at +x rolls port UP (+roll)
+                rollMoment += submergence * (p.x) * p.weight;
+            }
+
+            const targetHeaveY = (weightedWaterY / totalWeight) - 0.15; // Natural draft offset
+
+            // Spring-Damper Heave (Vertical Bobbing)
+            const heaveForce = (targetHeaveY - simState.pos.y) * 14.0 - simState.heaveVel * 4.2;
+            simState.heaveVel += heaveForce * step;
+            simState.pos.y += simState.heaveVel * step;
+
+            // Spring-Damper Pitch (Longitudinal)
+            const pitchAccel = pitchMoment * 0.042 - simState.pitchVel * 2.6;
+            simState.pitchVel += pitchAccel * step;
+            simState.pitch += simState.pitchVel * step;
+            simState.pitch = THREE.MathUtils.clamp(simState.pitch, -0.42, 0.42);
+
+            // Spring-Damper Roll (Transverse + Centrifugal heel during sharp high-speed turns)
+            const turnHeel = -simState.yawRate * dampedForward * 0.015;
+            const rollAccel = (rollMoment * 0.18 + turnHeel) - simState.rollVel * 2.2;
+            simState.rollVel += rollAccel * step;
+            simState.roll += simState.rollVel * step;
+            simState.roll = THREE.MathUtils.clamp(simState.roll, -0.55, 0.55);
+
+            // Apply transformation to 3D Ship Group (YXZ Euler order: Yaw -> Pitch -> Roll)
+            shipGroup.position.copy(simState.pos);
+            shipGroup.rotation.order = 'YXZ';
+            shipGroup.rotation.y = simState.heading;
+            shipGroup.rotation.x = simState.pitch;
+            shipGroup.rotation.z = simState.roll;
+
+            // Keep infinite ocean mesh centered under the ship (snapped to grid step to prevent vertex swimming)
+            const gridSnap = 1400 / 260;
+            oceanMesh.position.x = Math.round(simState.pos.x / gridSnap) * gridSnap;
+            oceanMesh.position.z = Math.round(simState.pos.z / gridSnap) * gridSnap;
+
+            // Update ocean shader ship wake uniforms
+            oceanUniforms.uShipPos.value.copy(simState.pos);
+            oceanUniforms.uShipHeading.value = simState.heading;
+            oceanUniforms.uShipSpeed.value = simState.speedKnots;
+        }
+
+        // ------------------------------------------------------------------------
+        // 8. CAMERA CONTROLLER (ORBIT, CHASE, BRIDGE, BOW)
+        // ------------------------------------------------------------------------
+        const orbitState = {
+            yaw: 0.65,
+            pitch: 0.28,
+            distance: 44,
+            isDragging: false,
+            lastX: 0,
+            lastY: 0
+        };
+
+        const domElem = renderer.domElement;
+        domElem.addEventListener('pointerdown', (e) => {
+            if (simState.cameraMode !== 'orbit') return;
+            orbitState.isDragging = true;
+            orbitState.lastX = e.clientX;
+            orbitState.lastY = e.clientY;
+        });
+
+        window.addEventListener('pointermove', (e) => {
+            if (!orbitState.isDragging || simState.cameraMode !== 'orbit') return;
+            const dx = e.clientX - orbitState.lastX;
+            const dy = e.clientY - orbitState.lastY;
+            orbitState.lastX = e.clientX;
+            orbitState.lastY = e.clientY;
+
+            orbitState.yaw -= dx * 0.0065;
+            orbitState.pitch = THREE.MathUtils.clamp(orbitState.pitch + dy * 0.0055, 0.04, 1.35);
+        });
+
+        window.addEventListener('pointerup', () => {
+            orbitState.isDragging = false;
+        });
+
+        domElem.addEventListener('wheel', (e) => {
+            if (simState.cameraMode !== 'orbit') return;
+            e.preventDefault();
+            orbitState.distance = THREE.MathUtils.clamp(orbitState.distance + e.deltaY * 0.035, 16, 160);
+        }, { passive: false });
+
+        const _camDesiredPos = new THREE.Vector3();
+        const _camLookTarget = new THREE.Vector3();
+
+        function updateCamera(dt) {
+            shipGroup.updateMatrixWorld();
+
+            if (simState.cameraMode === 'orbit') {
+                const cx = simState.pos.x + orbitState.distance * Math.sin(orbitState.yaw) * Math.cos(orbitState.pitch);
+                const cy = Math.max(1.5, simState.pos.y + 3.0 + orbitState.distance * Math.sin(orbitState.pitch));
+                const cz = simState.pos.z + orbitState.distance * Math.cos(orbitState.yaw) * Math.cos(orbitState.pitch);
+
+                _camDesiredPos.set(cx, cy, cz);
+                camera.position.lerp(_camDesiredPos, Math.min(1, dt * 10));
+                _camLookTarget.set(simState.pos.x, simState.pos.y + 3.2, simState.pos.z);
+                camera.lookAt(_camLookTarget);
+
+            } else if (simState.cameraMode === 'chase') {
+                // Cinematic low quartering stern chase cam
+                _camDesiredPos.set(9.5, 8.2, 34.0).applyMatrix4(shipGroup.matrixWorld);
+                _camDesiredPos.y = Math.max(2.5, _camDesiredPos.y);
+                camera.position.lerp(_camDesiredPos, Math.min(1, dt * 5.0));
+
+                _camLookTarget.set(0, 3.8, -8.0).applyMatrix4(shipGroup.matrixWorld);
+                camera.lookAt(_camLookTarget);
+
+            } else if (simState.cameraMode === 'bridge') {
+                // First-person wheelhouse captain's perspective looking over the bow
+                _camDesiredPos.set(0, 7.05, -5.2).applyMatrix4(shipGroup.matrixWorld);
+                camera.position.copy(_camDesiredPos);
+
+                _camLookTarget.set(0, 5.4, -38.0).applyMatrix4(shipGroup.matrixWorld);
+                camera.lookAt(_camLookTarget);
+
+            } else if (simState.cameraMode === 'bow') {
+                // Dramatic bowsprit camera plunging into oncoming waves
+                _camDesiredPos.set(0, 4.1, -15.6).applyMatrix4(shipGroup.matrixWorld);
+                camera.position.copy(_camDesiredPos);
+
+                _camLookTarget.set(0, 2.2, -45.0).applyMatrix4(shipGroup.matrixWorld);
+                camera.lookAt(_camLookTarget);
+            }
+        }
+
+        // ------------------------------------------------------------------------
+        // 9. WEATHER, SEA STATE & LIGHTING PRESETS
+        // ------------------------------------------------------------------------
+        const SEA_PRESETS = {
+            calm:     { amp: 0.45, choppy: 0.25, label: 'BF 1 · Calm Sea' },
+            moderate: { amp: 1.80, choppy: 0.55, label: 'BF 4 · Moderate Breeze' },
+            gale:     { amp: 3.40, choppy: 0.78, label: 'BF 7 · Near Gale' },
+            storm:    { amp: 5.10, choppy: 0.92, label: 'BF 10 · Violent Storm' }
+        };
+
+        const TIME_PRESETS = {
+            golden: {
+                sunPos: new THREE.Vector3(120, 34, -150),
+                sunColor: 0xffb469,
+                sunIntensity: 2.3,
+                skyTop: 0x1b4978,
+                skyHorizon: 0xf4a261,
+                deepWater: 0x031926,
+                shallowWater: 0x0e607a,
+                fogColor: 0xe29568,
+                fogDensity: 0.0013,
+                hemiSky: 0xffd194,
+                hemiGround: 0x0b253a,
+                hemiInt: 0.85,
+                spotIntensity: 0.0,
+                bridgeGlow: 0.35
+            },
+            noon: {
+                sunPos: new THREE.Vector3(60, 180, -90),
+                sunColor: 0xfff8eb,
+                sunIntensity: 2.6,
+                skyTop: 0x1d63b8,
+                skyHorizon: 0x90cdf4,
+                deepWater: 0x02243d,
+                shallowWater: 0x0081a7,
+                fogColor: 0x9acbe8,
+                fogDensity: 0.0010,
+                hemiSky: 0xbae6fd,
+                hemiGround: 0x0c4a6e,
+                hemiInt: 1.05,
+                spotIntensity: 0.0,
+                bridgeGlow: 0.15
+            },
+            overcast: {
+                sunPos: new THREE.Vector3(-80, 95, -120),
+                sunColor: 0x94a3b8,
+                sunIntensity: 1.15,
+                skyTop: 0x1e293b,
+                skyHorizon: 0x475569,
+                deepWater: 0x07131c,
+                shallowWater: 0x1e3a4c,
+                fogColor: 0x475569,
+                fogDensity: 0.0022,
+                hemiSky: 0x64748b,
+                hemiGround: 0x0f172a,
+                hemiInt: 0.9,
+                spotIntensity: 1.8,
+                bridgeGlow: 0.75
+            },
+            night: {
+                sunPos: new THREE.Vector3(-90, 65, -140),
+                sunColor: 0x7dd3fc,
+                sunIntensity: 0.65,
+                skyTop: 0x020617,
+                skyHorizon: 0x0f172a,
+                deepWater: 0x010811,
+                shallowWater: 0x082238,
+                fogColor: 0x091120,
+                fogDensity: 0.0018,
+                hemiSky: 0x1e293b,
+                hemiGround: 0x020617,
+                hemiInt: 0.45,
+                spotIntensity: 4.5,
+                bridgeGlow: 1.25
+            }
+        };
+
+        function applyTimeOfDay(key) {
+            const cfg = TIME_PRESETS[key];
+            if (!cfg) return;
+            simState.timeOfDay = key;
+
+            sunLight.position.copy(cfg.sunPos);
+            sunLight.color.setHex(cfg.sunColor);
+            sunLight.intensity = cfg.sunIntensity;
+
+            oceanUniforms.uSunDir.value.copy(cfg.sunPos).normalize();
+            oceanUniforms.uSunColor.value.setHex(cfg.sunColor);
+            oceanUniforms.uSkyTopColor.value.setHex(cfg.skyTop);
+            oceanUniforms.uSkyHorizonColor.value.setHex(cfg.skyHorizon);
+            oceanUniforms.uDeepWaterColor.value.setHex(cfg.deepWater);
+            oceanUniforms.uShallowWaterColor.value.setHex(cfg.shallowWater);
+            oceanUniforms.uFogColor.value.setHex(cfg.fogColor);
+            oceanUniforms.uFogDensity.value = cfg.fogDensity;
+
+            scene.fog.color.setHex(cfg.fogColor);
+            scene.fog.density = cfg.fogDensity;
+
+            hemiLight.color.setHex(cfg.hemiSky);
+            hemiLight.groundColor.setHex(cfg.hemiGround);
+            hemiLight.intensity = cfg.hemiInt;
+
+            searchLight.intensity = cfg.spotIntensity;
+            bridgeGlassMat.emissiveIntensity = cfg.bridgeGlow;
+
+            document.querySelectorAll('.time-btn').forEach(b => {
+                b.classList.toggle('active', b.dataset.time === key);
+            });
+        }
+
+        function applySeaPreset(key) {
+            const p = SEA_PRESETS[key];
+            if (!p) return;
+
+            simState.waveAmplitude = p.amp;
+            simState.choppyness = p.choppy;
+
+            oceanUniforms.uWaveAmp.value = p.amp;
+            oceanUniforms.uChoppy.value = p.choppy;
+
+            document.getElementById('slider-wave-amp').value = p.amp;
+            document.getElementById('val-wave-amp').textContent = p.amp.toFixed(1) + ' m';
+            document.getElementById('slider-chop').value = p.choppy;
+            document.getElementById('val-chop').textContent = p.choppy.toFixed(2);
+            document.getElementById('sea-state-label').textContent = p.label;
+            document.getElementById('hud-wave-height').textContent = p.amp.toFixed(1);
+
+            document.querySelectorAll('.preset-btn').forEach(b => {
+                b.classList.toggle('active', b.dataset.preset === key);
+            });
+        }
+
+        // ------------------------------------------------------------------------
+        // 10. UI & KEYBOARD EVENT WIRING
+        // ------------------------------------------------------------------------
+        const canvas3DContainer = document.getElementById('canvas-container');
+        const tank2DContainer = document.getElementById('tank2d-container');
+        const tank2DCanvas = document.getElementById('tank2d-canvas');
+        const tankCtx = tank2DCanvas.getContext('2d');
+        const waveMakerPanel = document.getElementById('wave-maker-panel');
+        const camSwitcherGroup = document.getElementById('cam-switcher-group');
+
+        function switchSimMode(newMode) {
+            simState.mode = newMode;
+            const is2D = newMode === '2d';
+
+            document.getElementById('mode-3d-btn').classList.toggle('active', !is2D);
+            document.getElementById('mode-2d-btn').classList.toggle('active', is2D);
+
+            canvas3DContainer.classList.toggle('hidden', is2D);
+            tank2DContainer.classList.toggle('hidden', !is2D);
+            waveMakerPanel.classList.toggle('hidden', !is2D);
+            camSwitcherGroup.classList.toggle('hidden', is2D);
+
+            if (is2D) {
+                resize2DCanvas();
+            } else {
+                camera.aspect = window.innerWidth / window.innerHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(window.innerWidth, window.innerHeight);
+                updateCamera(1.0);
+                renderer.render(scene, camera);
+            }
+        }
+
+        document.getElementById('mode-3d-btn').addEventListener('click', () => switchSimMode('3d'));
+        document.getElementById('mode-2d-btn').addEventListener('click', () => switchSimMode('2d'));
+
+        // Custom Harmonics UI Builder
+        let nextHarmonicId = 3;
+        function renderHarmonicsUI() {
+            const listEl = document.getElementById('harmonics-list');
+            listEl.innerHTML = '';
+
+            simState.customHarmonics.forEach((h, idx) => {
+                const card = document.createElement('div');
+                card.className = 'bg-slate-800/80 border border-slate-700/70 rounded-lg p-2 space-y-1.5';
+                card.innerHTML = `
+                    <div class="flex items-center justify-between">
+                        <span class="text-[11px] font-semibold text-sky-300">Wave #${idx + 1} · ${h.name}</span>
+                        <button data-del-id="${h.id}" class="text-[10px] text-rose-400 hover:text-rose-300 px-1">Remove</button>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2 text-[10px]">
+                        <div>
+                            <div class="flex justify-between text-slate-400"><span>Amp</span><span class="mono text-slate-200">${h.amp.toFixed(2)}m</span></div>
+                            <input type="range" min="0" max="4.0" step="0.05" value="${h.amp}" data-hid="${h.id}" data-prop="amp">
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-slate-400"><span>Wavelength</span><span class="mono text-slate-200">${h.wavelength.toFixed(0)}m</span></div>
+                            <input type="range" min="6" max="110" step="1" value="${h.wavelength}" data-hid="${h.id}" data-prop="wavelength">
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-slate-400"><span>Phase Spd</span><span class="mono text-slate-200">${h.speed.toFixed(2)}x</span></div>
+                            <input type="range" min="-2.0" max="2.5" step="0.05" value="${h.speed}" data-hid="${h.id}" data-prop="speed">
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-slate-400"><span>Trochoid</span><span class="mono text-slate-200">${h.steepness.toFixed(2)}</span></div>
+                            <input type="range" min="0" max="0.95" step="0.05" value="${h.steepness}" data-hid="${h.id}" data-prop="steepness">
+                        </div>
+                    </div>
+                `;
+                listEl.appendChild(card);
+            });
+
+            listEl.querySelectorAll('input[type="range"]').forEach(inp => {
+                inp.addEventListener('input', (e) => {
+                    const id = parseInt(e.target.dataset.hid, 10);
+                    const prop = e.target.dataset.prop;
+                    const val = parseFloat(e.target.value);
+                    const item = simState.customHarmonics.find(x => x.id === id);
+                    if (item) {
+                        item[prop] = val;
+                        const labelSpan = e.target.previousElementSibling.querySelector('span:last-child');
+                        if (prop === 'amp') labelSpan.textContent = val.toFixed(2) + 'm';
+                        if (prop === 'wavelength') labelSpan.textContent = val.toFixed(0) + 'm';
+                        if (prop === 'speed') labelSpan.textContent = val.toFixed(2) + 'x';
+                        if (prop === 'steepness') labelSpan.textContent = val.toFixed(2);
+                        syncCustomHarmonicsToUniforms();
+                    }
+                });
+            });
+
+            listEl.querySelectorAll('button[data-del-id]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const id = parseInt(btn.dataset.delId, 10);
+                    simState.customHarmonics = simState.customHarmonics.filter(x => x.id !== id);
+                    syncCustomHarmonicsToUniforms();
+                    renderHarmonicsUI();
+                });
+            });
+        }
+
+        document.getElementById('add-harmonic-btn').addEventListener('click', () => {
+            if (simState.customHarmonics.length >= 4) return;
+            const presets = [
+                { name: 'Long Groundswell', amp: 1.5, wavelength: 72, speed: 0.95, steepness: 0.45 },
+                { name: 'Steep Wind Chop', amp: 0.65, wavelength: 12, speed: 1.35, steepness: 0.8 },
+                { name: 'Harmonic Ripple', amp: 0.35, wavelength: 7, speed: 1.6, steepness: 0.6 }
+            ];
+            const pick = presets[simState.customHarmonics.length % presets.length];
+            simState.customHarmonics.push({ id: nextHarmonicId++, ...pick });
+            syncCustomHarmonicsToUniforms();
+            renderHarmonicsUI();
+        });
+
+        document.getElementById('clear-custom-waves-btn').addEventListener('click', () => {
+            dynamicWaveHeight.fill(0);
+            dynamicWaveVel.fill(0);
+            simState.customHarmonics = [
+                { id: nextHarmonicId++, name: 'Primary Swell', amp: 1.1, wavelength: 42.0, speed: 1.0, steepness: 0.55 }
+            ];
+            syncCustomHarmonicsToUniforms();
+            renderHarmonicsUI();
+        });
+
+        // 2D Tool Switcher & Rogue Wave Spawners
+        document.querySelectorAll('.tool2d-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                simState.tool2D = btn.dataset.tool;
+                document.querySelectorAll('.tool2d-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                const hints = {
+                    sculpt: 'Drag vertically on water to sculpt waves',
+                    push: 'Click/drag to launch directional wave crests',
+                    dragShip: 'Drag ship hull to reposition or heave'
+                };
+                document.getElementById('brush-hint').textContent = hints[simState.tool2D];
+            });
+        });
+
+        document.getElementById('spawn-rogue-btn').addEventListener('click', () => {
+            // Spawns a massive Draupner-style rogue wave crest ahead of the bow (-55m) propagating toward ship
+            injectWaveImpulse(-58, 4.8, 7.5, 18.0);
+        });
+
+        document.getElementById('spawn-packet-btn').addEventListener('click', () => {
+            // Spawns a multi-crest dispersive wave group
+            injectWaveImpulse(-68, 2.6, 5.0, 12.0);
+            injectWaveImpulse(-52, -2.4, 5.0, -12.0);
+            injectWaveImpulse(-36, 2.2, 5.0, 12.0);
+        });
+
+        document.getElementById('spawn-tsunami-btn').addEventListener('click', () => {
+            // Spawns a broad, high-energy long-wavelength swell pulse
+            injectWaveImpulse(-72, 3.6, 16.0, 15.0);
+        });
+
+        // Hydraulic Paddle & Overlay Controls
+        document.getElementById('paddle-active-chk').addEventListener('change', (e) => {
+            simState.paddleActive = e.target.checked;
+        });
+        document.getElementById('slider-paddle-amp').addEventListener('input', (e) => {
+            simState.paddleAmp = parseFloat(e.target.value);
+            document.getElementById('val-paddle-amp').textContent = simState.paddleAmp.toFixed(1) + ' m';
+        });
+        document.getElementById('slider-paddle-freq').addEventListener('input', (e) => {
+            simState.paddleFreq = parseFloat(e.target.value);
+            document.getElementById('val-paddle-freq').textContent = simState.paddleFreq.toFixed(2) + ' Hz';
+        });
+        document.getElementById('chk-orbitals').addEventListener('change', (e) => {
+            simState.showOrbitals = e.target.checked;
+        });
+        document.getElementById('chk-vectors').addEventListener('change', (e) => {
+            simState.showVectors = e.target.checked;
+        });
+        document.getElementById('chk-base-swell').addEventListener('change', (e) => {
+            simState.baseSwellEnabled = e.target.checked;
+            oceanUniforms.uBaseSwell.value = simState.baseSwellEnabled ? 1.0 : 0.0;
+        });
+
+        // ------------------------------------------------------------------------
+        // 11. 2D NAVAL TOWING TANK & CUSTOM WAVE SCULPTING ENGINE
+        // ------------------------------------------------------------------------
+        let tankWidth = window.innerWidth;
+        let tankHeight = window.innerHeight;
+        const TANK_METERS_VISIBLE = 115.0; // Total horizontal span in meters visible on screen
+
+        function resize2DCanvas() {
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            tankWidth = window.innerWidth;
+            tankHeight = window.innerHeight;
+            tank2DCanvas.width = tankWidth * dpr;
+            tank2DCanvas.height = tankHeight * dpr;
+            tankCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+
+        // Convert screen X (px) to tank-relative longitudinal coordinate (meters, ship at 0, bow left -X, stern right +X)
+        function screenXToTankMeters(px) {
+            const norm = (px / tankWidth) - 0.5;
+            return norm * TANK_METERS_VISIBLE;
+        }
+
+        function tankMetersToScreenX(meters) {
+            return (meters / TANK_METERS_VISIBLE + 0.5) * tankWidth;
+        }
+
+        function worldYToScreenY(metersY) {
+            const pxPerMeter = tankWidth / TANK_METERS_VISIBLE;
+            const waterBaselineY = tankHeight * 0.54;
+            return waterBaselineY - metersY * pxPerMeter;
+        }
+
+        function screenYToWorldY(pxY) {
+            const pxPerMeter = tankWidth / TANK_METERS_VISIBLE;
+            const waterBaselineY = tankHeight * 0.54;
+            return (waterBaselineY - pxY) / pxPerMeter;
+        }
+
+        // Evaluate 2D tank water height at tank-relative X (where bow faces Left = -X, stern faces Right = +X)
+        function evaluate2DTankSurface(relMetersX, time) {
+            // Sample along the ship's heading axis in world space so 2D & 3D waves match
+            const forward = new THREE.Vector3(-Math.sin(simState.heading), 0, -Math.cos(simState.heading));
+            // relMetersX < 0 is ahead of bow (forward), relMetersX > 0 is astern
+            const worldX = simState.pos.x + forward.x * (-relMetersX);
+            const worldZ = simState.pos.z + forward.z * (-relMetersX);
+
+            const res = evaluateGerstnerSurface(worldX, worldZ, time);
+            const dynY = sampleDynamicWaveAtOffset(relMetersX);
+            return {
+                x: relMetersX + res.displacement.x * 0.35,
+                y: res.height + dynY,
+                orbX: res.displacement.x,
+                orbY: res.height
+            };
+        }
+
+        // Interactive Pointer Sculpting directly on the 2D Wave Tank Canvas
+        const pointer2D = { active: false, lastX: 0, lastY: 0 };
+
+        tank2DCanvas.addEventListener('pointerdown', (e) => {
+            pointer2D.active = true;
+            pointer2D.lastX = e.clientX;
+            pointer2D.lastY = e.clientY;
+            apply2DPointerAction(e.clientX, e.clientY, 0, 0, true);
+        });
+
+        window.addEventListener('pointermove', (e) => {
+            if (!pointer2D.active || simState.mode !== '2d') return;
+            const dx = e.clientX - pointer2D.lastX;
+            const dy = e.clientY - pointer2D.lastY;
+            pointer2D.lastX = e.clientX;
+            pointer2D.lastY = e.clientY;
+            apply2DPointerAction(e.clientX, e.clientY, dx, dy, false);
+        });
+
+        window.addEventListener('pointerup', () => {
+            pointer2D.active = false;
+        });
+
+        function apply2DPointerAction(px, py, dx, dy, isInitialClick) {
+            const relMetersX = screenXToTankMeters(px);
+            const worldMetersY = screenYToWorldY(py);
+
+            if (simState.tool2D === 'dragShip') {
+                // Directly lift/drop or pitch the vessel in the tank
+                simState.pos.y = THREE.MathUtils.clamp(worldMetersY, -3.5, 8.0);
+                simState.heaveVel = 0;
+                simState.pitch = THREE.MathUtils.clamp(-relMetersX * 0.012, -0.38, 0.38);
+                return;
+            }
+
+            if (simState.tool2D === 'push') {
+                if (isInitialClick || Math.hypot(dx, dy) > 2) {
+                    const dirBias = dx >= 0 ? 14.0 : -14.0;
+                    injectWaveImpulse(relMetersX, 1.35, 4.2, dirBias);
+                }
+                return;
+            }
+
+            // Default 'sculpt' mode: pull/push water surface directly to cursor height
+            const curSurf = evaluate2DTankSurface(relMetersX, simState.time);
+            const diffY = THREE.MathUtils.clamp(worldMetersY - curSurf.y, -4.5, 4.5);
+            const velImpulse = (-dy * 0.16) + diffY * 2.2;
+            injectWaveImpulse(relMetersX, diffY * 0.28, 3.6, velImpulse);
+        }
+
+        // Spray particles for 2D tank
+        const spray2D = [];
+        function updateAndDraw2DTank(dt) {
+            const ctx = tankCtx;
+            const pxPerMeter = tankWidth / TANK_METERS_VISIBLE;
+            const waterBaseY = tankHeight * 0.54;
+
+            // 1. Background Atmospheric Sky & Towing Tank Wall
+            const skyGrad = ctx.createLinearGradient(0, 0, 0, waterBaseY);
+            if (simState.timeOfDay === 'night') {
+                skyGrad.addColorStop(0, '#020617');
+                skyGrad.addColorStop(1, '#0f172a');
+            } else if (simState.timeOfDay === 'golden') {
+                skyGrad.addColorStop(0, '#0f294a');
+                skyGrad.addColorStop(0.65, '#3b4d6b');
+                skyGrad.addColorStop(1, '#b56e45');
+            } else if (simState.timeOfDay === 'overcast') {
+                skyGrad.addColorStop(0, '#1e293b');
+                skyGrad.addColorStop(1, '#475569');
+            } else {
+                skyGrad.addColorStop(0, '#0c4a6e');
+                skyGrad.addColorStop(1, '#38bdf8');
+            }
+            ctx.fillStyle = skyGrad;
+            ctx.fillRect(0, 0, tankWidth, tankHeight);
+
+            // Engineering Measurement Grid
+            ctx.strokeStyle = 'rgba(148, 163, 184, 0.11)';
+            ctx.lineWidth = 1;
+            const gridStepM = 5.0;
+            const startM = -Math.floor((TANK_METERS_VISIBLE * 0.5) / gridStepM) * gridStepM;
+            for (let m = startM; m <= TANK_METERS_VISIBLE * 0.5; m += gridStepM) {
+                const sx = tankMetersToScreenX(m);
+                ctx.beginPath();
+                ctx.moveTo(sx, 0);
+                ctx.lineTo(sx, tankHeight);
+                ctx.stroke();
+
+                if (Math.abs(m) % 10 === 0) {
+                    ctx.fillStyle = 'rgba(148, 163, 184, 0.45)';
+                    ctx.font = '10px "JetBrains Mono", monospace';
+                    ctx.fillText(`${m > 0 ? '+' : ''}${m}m`, sx + 3, tankHeight - 96);
+                }
+            }
+
+            // Still-water Datum Line (Z = 0m)
+            ctx.setLineDash([6, 6]);
+            ctx.strokeStyle = 'rgba(56, 189, 248, 0.35)';
+            ctx.beginPath();
+            ctx.moveTo(0, waterBaseY);
+            ctx.lineTo(tankWidth, waterBaseY);
+            ctx.stroke();
+            ctx.setLineDash([]);
+            ctx.fillStyle = 'rgba(125, 211, 252, 0.65)';
+            ctx.font = '10px "JetBrains Mono", monospace';
+            ctx.fillText('SWL 0.0m (Still Water Datum)', 14, waterBaseY - 6);
+
+            // Sample Wave Profile across the tank
+            const samples = 240;
+            const pts = [];
+            let maxCrest = 0;
+            for (let i = 0; i <= samples; i++) {
+                const relM = -TANK_METERS_VISIBLE * 0.5 + (i / samples) * TANK_METERS_VISIBLE;
+                const s = evaluate2DTankSurface(relM, simState.time);
+                if (Math.abs(s.y) > maxCrest) maxCrest = Math.abs(s.y);
+                pts.push({
+                    sx: tankMetersToScreenX(s.x),
+                    sy: worldYToScreenY(s.y),
+                    relM,
+                    wy: s.y
+                });
+            }
+            document.getElementById('hud-wave-height').textContent = maxCrest.toFixed(1);
+
+            // 2. Render Detailed 2D Naval Vessel Profile (R/V Poseidon Side Elevation)
+            // In 2D profile: Bow points Left (-X), Stern points Right (+X)
+            const shipCenterX = tankMetersToScreenX(0);
+            const shipCenterY = worldYToScreenY(simState.pos.y);
+
+            ctx.save();
+            ctx.translate(shipCenterX, shipCenterY);
+            // Positive pitch means bow up -> clockwise rotation when bow faces left (-X)
+            ctx.rotate(simState.pitch);
+            ctx.scale(pxPerMeter, pxPerMeter);
+
+            // Underwater Hull (Red Anti-fouling) & Freeboard (Navy Blue)
+            ctx.beginPath();
+            ctx.moveTo(-16.8, -3.3);  // Bow sheer top
+            ctx.quadraticCurveTo(-15.5, -0.5, -15.2, 0.8); // Upper stem
+            ctx.bezierCurveTo(-17.4, 1.0, -17.4, 2.2, -14.8, 2.2); // Bulbous bow
+            ctx.lineTo(13.5, 2.2);    // Flat keel
+            ctx.quadraticCurveTo(15.2, 2.0, 15.6, 0.8); // Stern skeg
+            ctx.lineTo(15.6, -2.35);  // Transom stern
+            ctx.lineTo(-4.0, -2.35);  // Main aft deck
+            ctx.lineTo(-10.0, -2.85); // Foredeck step
+            ctx.closePath();
+
+            ctx.fillStyle = '#162b42';
+            ctx.fill();
+            ctx.lineWidth = 0.14;
+            ctx.strokeStyle = '#94a3b8';
+            ctx.stroke();
+
+            // Clip inside hull to draw Red Bottom & White Boot-Top Waterline
+            ctx.save();
+            ctx.clip();
+            ctx.fillStyle = '#8b2626';
+            ctx.fillRect(-18, 0.25, 35, 3.0);
+            ctx.fillStyle = '#f1f5f9';
+            ctx.fillRect(-18, -0.15, 35, 0.4);
+            ctx.restore();
+
+            // Rudder & Spinning Propeller at Stern (+14.8m)
+            ctx.fillStyle = '#475569';
+            ctx.fillRect(14.6, 0.9, 0.85, 1.25);
+            const propBladeH = Math.sin(simState.time * simState.throttle * 28) * 0.65;
+            ctx.strokeStyle = '#fbbf24';
+            ctx.lineWidth = 0.18;
+            ctx.beginPath();
+            ctx.moveTo(14.1, 1.5 - propBladeH);
+            ctx.lineTo(14.1, 1.5 + propBladeH);
+            ctx.stroke();
+
+            // Superstructure Tiers
+            ctx.fillStyle = '#f1f5f9';
+            ctx.fillRect(-7.0, -4.3, 8.8, 1.95); // Tier 1
+            ctx.fillStyle = '#e85d04';
+            ctx.fillRect(-7.0, -2.9, 8.8, 0.35); // Expedition Orange Stripe
+
+            ctx.fillStyle = '#f1f5f9';
+            ctx.fillRect(-6.4, -6.0, 6.2, 1.7);  // Tier 2
+            ctx.fillRect(-6.1, -7.55, 3.6, 1.55); // Wheelhouse Bridge
+
+            // Bridge Illuminated Window
+            ctx.fillStyle = '#38bdf8';
+            ctx.fillRect(-6.0, -7.2, 1.4, 0.65);
+
+            // Exhaust Funnel
+            ctx.fillStyle = '#e85d04';
+            ctx.beginPath();
+            ctx.moveTo(-0.4, -4.3);
+            ctx.lineTo(1.2, -4.3);
+            ctx.lineTo(0.9, -7.2);
+            ctx.lineTo(-0.2, -7.2);
+            ctx.closePath();
+            ctx.fill();
+            ctx.fillStyle = '#1e293b';
+            ctx.fillRect(-0.2, -7.6, 1.1, 0.4);
+
+            // Main Mast & Rotating Radar Bar
+            ctx.strokeStyle = '#e2e8f0';
+            ctx.lineWidth = 0.2;
+            ctx.beginPath();
+            ctx.moveTo(-4.1, -7.55);
+            ctx.lineTo(-4.1, -11.8);
+            ctx.stroke();
+
+            const radarW = Math.cos(simState.time * 2.4) * 1.1;
+            ctx.fillStyle = '#38bdf8';
+            ctx.fillRect(-4.1 - Math.abs(radarW), -9.2, Math.abs(radarW) * 2, 0.22);
+
+            // Stern A-Frame Crane
+            ctx.strokeStyle = '#e85d04';
+            ctx.lineWidth = 0.26;
+            ctx.beginPath();
+            ctx.moveTo(14.4, -2.35);
+            ctx.lineTo(15.1, -5.95);
+            ctx.stroke();
+
+            ctx.restore();
+
+            // 3. Semi-Transparent Deep Water Body Fill (shows submerged hull cleanly!)
+            const waterGrad = ctx.createLinearGradient(0, waterBaseY - 30, 0, tankHeight);
+            waterGrad.addColorStop(0, 'rgba(14, 116, 144, 0.56)');
+            waterGrad.addColorStop(0.35, 'rgba(6, 56, 82, 0.78)');
+            waterGrad.addColorStop(1, 'rgba(2, 18, 32, 0.94)');
+
+            ctx.beginPath();
+            ctx.moveTo(0, tankHeight);
+            for (let i = 0; i < pts.length; i++) {
+                ctx.lineTo(pts[i].sx, pts[i].sy);
+            }
+            ctx.lineTo(tankWidth, tankHeight);
+            ctx.closePath();
+            ctx.fillStyle = waterGrad;
+            ctx.fill();
+
+            // Glowing Surface Crest Line & Foam Highlight
+            ctx.beginPath();
+            for (let i = 0; i < pts.length; i++) {
+                if (i === 0) ctx.moveTo(pts[i].sx, pts[i].sy);
+                else ctx.lineTo(pts[i].sx, pts[i].sy);
+            }
+            ctx.lineWidth = 2.6;
+            ctx.strokeStyle = '#7dd3fc';
+            ctx.stroke();
+
+            // 4. Bow Splash & Stern Propeller Wake Bubbles in 2D
+            if (Math.abs(simState.speedKnots) > 1.5 && Math.random() < 0.75) {
+                const bowSurf = evaluate2DTankSurface(-15.2, simState.time);
+                spray2D.push({
+                    x: -15.2,
+                    y: bowSurf.y + 0.3,
+                    vx: -1.5 - Math.random() * 2.5,
+                    vy: 2.2 + Math.random() * 3.2,
+                    life: 0.9
+                });
+            }
+            if (Math.abs(simState.throttle) > 0.05) {
+                const sternSurf = evaluate2DTankSurface(15.4, simState.time);
+                spray2D.push({
+                    x: 15.5,
+                    y: sternSurf.y - 0.8,
+                    vx: simState.throttle * 5.5 + (Math.random() - 0.5) * 1.5,
+                    vy: (Math.random() - 0.3) * 1.2,
+                    life: 1.4
+                });
+            }
+
+            ctx.fillStyle = 'rgba(224, 242, 254, 0.75)';
+            for (let i = spray2D.length - 1; i >= 0; i--) {
+                const sp = spray2D[i];
+                sp.life -= dt;
+                if (sp.life <= 0) {
+                    spray2D.splice(i, 1);
+                    continue;
+                }
+                sp.vy -= 7.5 * dt;
+                sp.x += sp.vx * dt;
+                sp.y += sp.vy * dt;
+                ctx.globalAlpha = Math.max(0, sp.life * 0.7);
+                ctx.beginPath();
+                ctx.arc(tankMetersToScreenX(sp.x), worldYToScreenY(sp.y), 2.4, 0, Math.PI * 2);
+                ctx.fill();
+            }
+            ctx.globalAlpha = 1.0;
+
+            // 5. Underwater Gerstner Orbital Particle Paths Overlay
+            if (simState.showOrbitals) {
+                const cols = 18;
+                const depths = [3.5, 8.5, 14.5];
+                for (let d = 0; d < depths.length; d++) {
+                    const depthM = depths[d];
+                    const atten = Math.exp(-depthM * 0.11);
+                    for (let c = 0; c <= cols; c++) {
+                        const baseM = -TANK_METERS_VISIBLE * 0.46 + (c / cols) * (TANK_METERS_VISIBLE * 0.92);
+                        const surf = evaluate2DTankSurface(baseM, simState.time);
+                        const cx = tankMetersToScreenX(baseM);
+                        const cy = worldYToScreenY(-depthM);
+                        const px = tankMetersToScreenX(baseM + surf.orbX * atten);
+                        const py = worldYToScreenY(-depthM + surf.y * atten);
+
+                        // Orbital circle guide
+                        const radiusPx = Math.max(2, Math.abs(surf.y * atten) * pxPerMeter * 0.65);
+                        ctx.strokeStyle = 'rgba(56, 189, 248, 0.18)';
+                        ctx.lineWidth = 1;
+                        ctx.beginPath();
+                        ctx.arc(cx, cy, radiusPx, 0, Math.PI * 2);
+                        ctx.stroke();
+
+                        // Particle dot & velocity vector
+                        ctx.fillStyle = 'rgba(125, 211, 252, 0.72)';
+                        ctx.beginPath();
+                        ctx.arc(px, py, 2.3, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                }
+            }
+
+            // 6. Hull Buoyancy & Gravity Force Vectors Overlay
+            if (simState.showVectors) {
+                const bowSurf = evaluate2DTankSurface(-12.0, simState.time);
+                const midSurf = evaluate2DTankSurface(0.0, simState.time);
+                const sternSurf = evaluate2DTankSurface(12.0, simState.time);
+
+                const drawForceArrow = (relM, wy, magM, color, label) => {
+                    const sx = tankMetersToScreenX(relM);
+                    const sy = worldYToScreenY(wy);
+                    const tipY = sy - magM * pxPerMeter;
+                    ctx.strokeStyle = color;
+                    ctx.fillStyle = color;
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.moveTo(sx, sy);
+                    ctx.lineTo(sx, tipY);
+                    ctx.stroke();
+
+                    const dir = magM >= 0 ? -1 : 1;
+                    ctx.beginPath();
+                    ctx.moveTo(sx, tipY);
+                    ctx.lineTo(sx - 4, tipY - dir * 7);
+                    ctx.lineTo(sx + 4, tipY - dir * 7);
+                    ctx.closePath();
+                    ctx.fill();
+
+                    if (label) {
+                        ctx.font = '10px "JetBrains Mono", monospace';
+                        ctx.fillText(label, sx + 6, tipY);
+                    }
+                };
+
+                // Upward buoyancy vectors at Bow, Midships, Stern
+                drawForceArrow(-12.0, simState.pos.y, THREE.MathUtils.clamp((bowSurf.y - simState.pos.y + 1.8) * 1.4, 0.5, 5.5), '#34d399', 'Fb Bow');
+                drawForceArrow(0.0, simState.pos.y, THREE.MathUtils.clamp((midSurf.y - simState.pos.y + 1.8) * 1.6, 0.5, 6.0), '#34d399', 'Fb Mid');
+                drawForceArrow(12.0, simState.pos.y, THREE.MathUtils.clamp((sternSurf.y - simState.pos.y + 1.8) * 1.4, 0.5, 5.5), '#34d399', 'Fb Stern');
+
+                // Downward Center of Gravity vector
+                drawForceArrow(0.0, simState.pos.y + 1.2, -3.6, '#fb7185', 'mg (Gravity)');
+            }
+
+            // 7. Hydraulic Wavemaker Paddle on Left Edge of Tank
+            const paddleX = 14 + Math.sin(simState.paddlePhase) * (simState.paddleActive ? simState.paddleAmp * 4.5 : 0);
+            ctx.fillStyle = '#334155';
+            ctx.strokeStyle = '#f59e0b';
+            ctx.lineWidth = 2;
+            ctx.fillRect(4, waterBaseY - 65, paddleX, 145);
+            ctx.strokeRect(4, waterBaseY - 65, paddleX, 145);
+
+            // Piston actuator rod
+            ctx.fillStyle = '#94a3b8';
+            ctx.fillRect(0, waterBaseY - 12, paddleX + 4, 8);
+            ctx.fillStyle = '#fbbf24';
+            ctx.font = 'bold 9px "JetBrains Mono", monospace';
+            ctx.fillText('WAVEMAKER', 8, waterBaseY - 72);
+        }
+
+        // Camera Mode Buttons
+        document.querySelectorAll('.cam-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                simState.cameraMode = btn.dataset.cam;
+                document.querySelectorAll('.cam-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+            });
+        });
+
+        // Environment Drawer Toggle
+        const envPanel = document.getElementById('env-panel');
+        document.getElementById('toggle-env-btn').addEventListener('click', () => {
+            envPanel.classList.toggle('hidden');
+        });
+        document.getElementById('close-env-btn').addEventListener('click', () => {
+            envPanel.classList.add('hidden');
+        });
+
+        // Copy Full HTML Source Code Helper (uses execCommand for iframe compatibility)
+        const copyCodeBtn = document.getElementById('copy-code-btn');
+        const copyCodeLabel = document.getElementById('copy-code-label');
+        const codeModal = document.getElementById('code-modal');
+        const sourceCodeBox = document.getElementById('source-code-box');
+
+        function getCleanDocumentSource() {
+            const clone = document.documentElement.cloneNode(true);
+            const modalEl = clone.querySelector('#code-modal');
+            if (modalEl) modalEl.classList.add('hidden');
+            const boxEl = clone.querySelector('#source-code-box');
+            if (boxEl) boxEl.textContent = '';
+            return '<!DOCTYPE html>\n' + clone.outerHTML;
+        }
+
+        function copyTextFallback(text) {
+            const temp = document.createElement('textarea');
+            temp.value = text;
+            temp.style.position = 'fixed';
+            temp.style.left = '-9999px';
+            document.body.appendChild(temp);
+            temp.focus();
+            temp.select();
+            let ok = false;
+            try {
+                ok = document.execCommand('copy');
+            } catch (err) {
+                ok = false;
+            }
+            document.body.removeChild(temp);
+            return ok;
+        }
+
+        copyCodeBtn.addEventListener('click', () => {
+            const fullSource = getCleanDocumentSource();
+            const copied = copyTextFallback(fullSource);
+            if (copied) {
+                copyCodeLabel.textContent = 'Copied!';
+                copyCodeBtn.classList.add('active');
+                setTimeout(() => {
+                    copyCodeLabel.textContent = 'Copy Code';
+                    copyCodeBtn.classList.remove('active');
+                }, 2000);
+            } else {
+                sourceCodeBox.value = fullSource;
+                codeModal.classList.remove('hidden');
+                sourceCodeBox.focus();
+                sourceCodeBox.select();
+            }
+        });
+
+        document.getElementById('modal-copy-btn').addEventListener('click', () => {
+            sourceCodeBox.focus();
+            sourceCodeBox.select();
+            document.execCommand('copy');
+            const btn = document.getElementById('modal-copy-btn');
+            btn.textContent = 'Copied!';
+            setTimeout(() => { btn.textContent = 'Copy All'; }, 1800);
+        });
+
+        document.getElementById('close-code-modal').addEventListener('click', () => {
+            codeModal.classList.add('hidden');
+        });
+
+        // Presets & Time of Day Buttons
+        document.querySelectorAll('.preset-btn').forEach(btn => {
+            btn.addEventListener('click', () => applySeaPreset(btn.dataset.preset));
+        });
+        document.querySelectorAll('.time-btn').forEach(btn => {
+            btn.addEventListener('click', () => applyTimeOfDay(btn.dataset.time));
+        });
+
+        // Fine Sliders
+        document.getElementById('slider-wave-amp').addEventListener('input', (e) => {
+            const val = parseFloat(e.target.value);
+            simState.waveAmplitude = val;
+            oceanUniforms.uWaveAmp.value = val;
+            document.getElementById('val-wave-amp').textContent = val.toFixed(1) + ' m';
+            document.getElementById('hud-wave-height').textContent = val.toFixed(1);
+            document.getElementById('sea-state-label').textContent = 'Custom Sea State';
+            document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+        });
+
+        document.getElementById('slider-chop').addEventListener('input', (e) => {
+            const val = parseFloat(e.target.value);
+            simState.choppyness = val;
+            oceanUniforms.uChoppy.value = val;
+            document.getElementById('val-chop').textContent = val.toFixed(2);
+        });
+
+        document.getElementById('slider-wind-dir').addEventListener('input', (e) => {
+            const deg = parseFloat(e.target.value);
+            simState.windDirectionDeg = deg;
+            simState.windDirRad = THREE.MathUtils.degToRad(deg);
+            oceanUniforms.uWindAngle.value = simState.windDirRad;
+            document.getElementById('val-wind-dir').textContent = String(deg).padStart(3, '0') + '°';
+        });
+
+        // Engine Telegraph Controls
+        function setThrottle(val) {
+            simState.throttle = THREE.MathUtils.clamp(val, -0.5, 1.0);
+            document.getElementById('hud-rpm').textContent = Math.round(Math.abs(simState.throttle) * 180);
+            document.querySelectorAll('.telegraph-btn').forEach(b => {
+                const btnVal = parseFloat(b.dataset.throttle);
+                b.classList.toggle('active', Math.abs(btnVal - simState.throttle) < 0.06);
+            });
+        }
+
+        document.querySelectorAll('.telegraph-btn').forEach(btn => {
+            btn.addEventListener('click', () => setThrottle(parseFloat(btn.dataset.throttle)));
+        });
+
+        // Rudder Slider & Amidships
+        const rudderSlider = document.getElementById('slider-rudder');
+        function setRudder(deg) {
+            simState.rudderAngleDeg = THREE.MathUtils.clamp(Math.round(deg), -35, 35);
+            rudderSlider.value = simState.rudderAngleDeg;
+            const prefix = simState.rudderAngleDeg > 0 ? 'S ' : (simState.rudderAngleDeg < 0 ? 'P ' : '');
+            document.getElementById('hud-rudder').textContent = prefix + Math.abs(simState.rudderAngleDeg) + '°';
+        }
+
+        rudderSlider.addEventListener('input', (e) => setRudder(parseFloat(e.target.value)));
+        document.getElementById('amidships-btn').addEventListener('click', () => setRudder(0));
+
+        // Reset Ship Position
+        document.getElementById('reset-ship-btn').addEventListener('click', () => {
+            simState.pos.set(0, 0, 0);
+            simState.vel.set(0, 0, 0);
+            simState.heading = 0;
+            simState.yawRate = 0;
+            setRudder(0);
+        });
+
+        // Keyboard Controls (WASD / Arrows / Space)
+        const keysDown = {};
+        window.addEventListener('keydown', (e) => {
+            keysDown[e.code] = true;
+            if (e.code === 'Space') {
+                e.preventDefault();
+                if (simState.mode === '2d') {
+                    injectWaveImpulse(-58, 4.6, 7.2, 17.5);
+                } else {
+                    setRudder(0);
+                }
+            }
+        });
+        window.addEventListener('keyup', (e) => {
+            keysDown[e.code] = false;
+        });
+
+        function processKeyboard(dt) {
+            if (keysDown['KeyA'] || keysDown['ArrowLeft']) {
+                setRudder(simState.rudderAngleDeg - 28 * dt);
+            }
+            if (keysDown['KeyD'] || keysDown['ArrowRight']) {
+                setRudder(simState.rudderAngleDeg + 28 * dt);
+            }
+            if (keysDown['KeyW'] || keysDown['ArrowUp']) {
+                setThrottle(simState.throttle + 0.45 * dt);
+            }
+            if (keysDown['KeyS'] || keysDown['ArrowDown']) {
+                setThrottle(simState.throttle - 0.45 * dt);
+            }
+        }
+
+        // Responsive Window Resize
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            if (simState.mode === '2d') {
+                resize2DCanvas();
+            }
+        });
+
+        // ------------------------------------------------------------------------
+        // 11. TELEMETRY HUD UPDATER & MAIN 60FPS ANIMATION LOOP
+        // ------------------------------------------------------------------------
+        const CARDINALS = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
+        let frameCount = 0;
+        let lastFpsTime = performance.now();
+
+        function updateTelemetryHUD() {
+            // Speed
+            document.getElementById('hud-speed').textContent = Math.abs(simState.speedKnots).toFixed(1);
+
+            // Compass Heading (0..359)
+            let hdgDeg = Math.round((-THREE.MathUtils.radToDeg(simState.heading)) % 360);
+            if (hdgDeg < 0) hdgDeg += 360;
+            document.getElementById('hud-heading').textContent = String(hdgDeg).padStart(3, '0');
+            document.getElementById('hud-cardinal').textContent = CARDINALS[Math.round(hdgDeg / 45) % 8];
+
+            // Pitch & Roll
+            const pitchDeg = THREE.MathUtils.radToDeg(simState.pitch);
+            const rollDeg = THREE.MathUtils.radToDeg(simState.roll);
+            const pitchStr = (pitchDeg >= 0 ? '+' : '') + pitchDeg.toFixed(1);
+            const rollStr = (rollDeg >= 0 ? '+' : '') + rollDeg.toFixed(1);
+
+            document.getElementById('hud-pitch').textContent = pitchStr;
+            document.getElementById('hud-roll').textContent = rollStr;
+            document.getElementById('gauge-pitch').textContent = pitchStr + '°';
+            document.getElementById('gauge-roll').textContent = rollStr + '°';
+
+            // Update Artificial Horizon Gauge
+            const horizonEl = document.getElementById('horizon-indicator');
+            if (horizonEl) {
+                horizonEl.style.transform = `rotate(${-rollDeg}deg) translateY(${pitchDeg * 0.7}px)`;
+            }
+        }
+
+        let prevTime = performance.now();
+
+        function animate(now) {
+            requestAnimationFrame(animate);
+
+            const dt = (now - prevTime) * 0.001;
+            prevTime = now;
+
+            simState.time += dt;
+            oceanUniforms.uTime.value = simState.time;
+
+            // Rotate ship radar scanner
+            radarScanner.rotation.y += dt * 2.4;
+
+            processKeyboard(dt);
+            stepDynamicWaveField(dt);
+            updateShipPhysics(dt);
+
+            if (simState.mode === '3d') {
+                updateParticles(dt);
+                updateCamera(dt);
+                renderer.render(scene, camera);
+            } else {
+                updateAndDraw2DTank(dt);
+            }
+
+            updateTelemetryHUD();
+
+            // FPS Counter
+            frameCount++;
+            if (now - lastFpsTime >= 500) {
+                const fps = Math.round((frameCount * 1000) / (now - lastFpsTime));
+                document.getElementById('fps-counter').textContent = fps + ' FPS';
+                frameCount = 0;
+                lastFpsTime = now;
+            }
+        }
+
+        // Start simulation on window load
+        window.onload = function () {
+            renderHarmonicsUI();
+            syncCustomHarmonicsToUniforms();
+            applySeaPreset('moderate');
+            applyTimeOfDay('golden');
+            requestAnimationFrame(animate);
+        };
+    })();
+    </script>
+
+</body></html>

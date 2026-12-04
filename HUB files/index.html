@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ASCII DASH</title>
+  <style>
+    :root { --cyan:#00eaff; --pink:#ff4ad9; --ink:#071019; }
+    * { box-sizing:border-box; }
+    body {
+      margin:0; min-height:100vh; display:grid; place-items:center;
+      overflow:hidden; background:#050911; color:white;
+      font-family:"Courier New", monospace;
+    }
+    #game {
+      position:relative; width:min(100vw,1100px); height:min(100vh,620px);
+      border:2px solid #1ce8ff; overflow:hidden;
+      box-shadow:0 0 40px #00eaff55, inset 0 0 40px #00eaff18;
+      background:linear-gradient(#09182a 0 67%, #11243a 67% 100%);
+      image-rendering:pixelated;
+    }
+    canvas { width:100%; height:100%; display:block; }
+    #hud { position:absolute; inset:18px 22px auto; display:flex; justify-content:space-between; z-index:3; pointer-events:none; }
+    .brand { font-weight:900; letter-spacing:.18em; text-shadow:3px 3px #7a1a89; }
+    #progress { width:180px; height:8px; border:1px solid #fff7; margin-top:7px; }
+    #progressFill { height:100%; width:0%; background:var(--cyan); box-shadow:0 0 10px var(--cyan); }
+    #overlay { position:absolute; inset:0; display:grid; place-content:center; text-align:center; z-index:5; background:#07101d55; backdrop-filter:blur(2px); }
+    #overlay.hidden { display:none; }
+    h1 { margin:0 0 10px; font-size:clamp(42px,9vw,90px); line-height:.85; letter-spacing:-.08em; text-transform:uppercase; text-shadow:6px 6px 0 #b52d9e, -3px -3px 0 #20d9f2; }
+    .small { color:#a8bed1; letter-spacing:.18em; font-size:12px; }
+    button { margin-top:28px; border:2px solid white; background:#00eaff; color:#071019; padding:13px 24px; font:900 16px "Courier New", monospace; letter-spacing:.12em; cursor:pointer; box-shadow:6px 6px 0 #b52d9e; }
+    button:hover { transform:translate(2px,2px); box-shadow:4px 4px 0 #b52d9e; }
+  </style>
+</head>
+<body>
+  <main id="game">
+    <div id="hud">
+      <div class="brand">ASCII//DASH</div>
+      <div><div id="progress"><div id="progressFill"></div></div></div>
+    </div>
+    <canvas id="canvas"></canvas>
+    <div id="overlay">
+      <h1 id="title">ASCII<br>DASH</h1>
+      <div class="small">SPACE / CLICK / TAP TO JUMP</div>
+      <button id="start">START RUN</button>
+    </div>
+  </main>
+
+  <script>
+    const canvas = document.getElementById('canvas');
+    const ctx = canvas.getContext('2d');
+    const gameEl = document.getElementById('game');
+    const overlay = document.getElementById('overlay');
+    const title = document.getElementById('title');
+    const startBtn = document.getElementById('start');
+    const progressFill = document.getElementById('progressFill');
+
+    const W = 1100, H = 620, groundY = 520;
+    canvas.width = W;
+    canvas.height = H;
+
+    let state = 'menu';
+    let distance = 0;
+    let speed = 390;
+    let lastTime = 0;
+    let shake = 0;
+    let particles = [];
+    const levelLength = 8200;
+
+    const player = { x: 150, y: groundY - 42, size: 42, vy: 0, grounded: true, rot: 0 };
+
+    const obstacles = [];
+    const spikes = [760, 1180, 1540, 2020, 2460, 2860, 3320, 3700, 4160, 4550, 4950, 5350, 5780, 6220, 6650, 7040, 7450, 7900];
+    spikes.forEach((x, i) => {
+      obstacles.push({ x, y: groundY - 48, w: 44, h: 48, type: i % 5 === 2 ? 'twin' : 'spike' });
+      if (i % 5 === 2) obstacles.push({ x: x + 44, y: groundY - 48, w: 44, h: 48, type: 'spike' });
+    });
+    [980, 1810, 3060, 3900, 5100, 5960, 6850].forEach(x => {
+      obstacles.push({ x, y: groundY - 72, w: 72, h: 72, type: 'block' });
+    });
+
+    function resizeCanvas() {
+      const rect = gameEl.getBoundingClientRect();
+      canvas.style.width = rect.width + 'px';
+      canvas.style.height = rect.height + 'px';
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    function reset() {
+      distance = 0;
+      speed = 390;
+      shake = 0;
+      particles = [];
+      player.y = groundY - player.size;
+      player.vy = 0;
+      player.grounded = true;
+      player.rot = 0;
+      state = 'playing';
+      overlay.classList.add('hidden');
+      lastTime = performance.now();
+    }
+
+    function jump() {
+      if (state === 'menu' || state === 'dead' || state === 'won') return;
+      if (player.grounded) {
+        player.vy = -760;
+        player.grounded = false;
+        for (let i = 0; i < 8; i++) particles.push({ x: player.x + 10, y: groundY - 5, vx: -80 - Math.random() * 160, vy: -30 - Math.random() * 100, life: 1, char: ['#','+','~','/'][i % 4] });
+      }
+    }
+
+    function die() {
+      if (state !== 'playing') return;
+      state = 'dead';
+      shake = 16;
+      for (let i = 0; i < 28; i++) particles.push({ x: player.x + 20, y: player.y + 20, vx: (Math.random() - .5) * 520, vy: (Math.random() - .7) * 430, life: 1, char: ['X','/','\\','#','*'][i % 5] });
+      setTimeout(() => {
+        title.innerHTML = 'CRASHED';
+        startBtn.textContent = 'TRY AGAIN';
+        overlay.classList.remove('hidden');
+      }, 420);
+    }
+
+    function win() {
+      state = 'won';
+      title.innerHTML = 'LEVEL<br>CLEAR';
+      startBtn.textContent = 'RUN AGAIN';
+      overlay.classList.remove('hidden');
+    }
+
+    startBtn.addEventListener('click', reset);
+    window.addEventListener('keydown', e => {
+      if (e.code === 'Space' || e.code === 'ArrowUp') { e.preventEventDefault?.(); jump(); }
+      if (e.code === 'Enter' && state !== 'playing') reset();
+    });
+    gameEl.addEventListener('pointerdown', e => { e.preventDefault(); jump(); });
+
+    function rectsOverlap(a, b) {
+      return a.x < b.x + b.w - 7 && a.x + a.size - 7 > b.x && a.y < b.y + b.h - 6 && a.y + a.size - 6 > b.y;
+    }
+
+    function update(dt) {
+      if (shake > 0) shake *= .86;
+      particles.forEach(p => { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 760 * dt; p.life -= dt * 1.8; });
+      particles = particles.filter(p => p.life > 0);
+
+      if (state !== 'playing') return;
+      distance += speed * dt;
+      speed = Math.min(520, 390 + distance / 42);
+      progressFill.style.width = Math.min(100, distance / levelLength * 100) + '%';
+
+      player.vy += 1900 * dt;
+      player.y += player.vy * dt;
+      if (player.y >= groundY - player.size) {
+        player.y = groundY - player.size;
+        player.vy = 0;
+        player.grounded = true;
+      } else {
+        player.rot += dt * 5.2;
+      }
+
+      for (const o of obstacles) {
+        const sx = o.x - distance;
+        if (rectsOverlap(player, { x: sx, y: o.y, w: o.w, h: o.h })) die();
+      }
+      if (distance >= levelLength) win();
+    }
+
+    function text(x, y, s, size = 28, color = '#fff', align = 'left') {
+      ctx.fillStyle = color;
+      ctx.font = `900 ${size}px "Courier New", monospace`;
+      ctx.textAlign = align;
+      ctx.textBaseline = 'top';
+      ctx.fillText(s, x, y);
+    }
+
+    function drawBackground() {
+      ctx.fillStyle = '#09182a';
+      ctx.fillRect(0, 0, W, H);
+
+      ctx.strokeStyle = '#153351';
+      ctx.lineWidth = 1;
+      const grid = 44;
+      const shift = -(distance * .18) % grid;
+      for (let x = shift; x < W; x += grid) {
+        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, groundY); ctx.stroke();
+      }
+      for (let y = 70; y < groundY; y += grid) {
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+      }
+
+      ctx.fillStyle = '#132944';
+      for (let i = 0; i < 10; i++) {
+        const x = ((i * 190 - distance * .09) % 1500 + 1500) % 1500 - 180;
+        ctx.fillRect(x, groundY - 180 - (i % 3) * 45, 120, 180 + (i % 3) * 45);
+      }
+
+      ctx.fillStyle = '#11243a';
+      ctx.fillRect(0, groundY, W, H - groundY);
+      ctx.fillStyle = '#20d9f2';
+      ctx.fillRect(0, groundY, W, 4);
+      ctx.strokeStyle = '#1b3e5e';
+      ctx.setLineDash([12, 12]);
+      ctx.beginPath(); ctx.moveTo(0, groundY + 34); ctx.lineTo(W, groundY + 34); ctx.stroke();
+      ctx.setLineDash([]);
+
+      const stars = ['.', '*', '+', '`'];
+      ctx.font = '16px Courier New';
+      for (let i = 0; i < 40; i++) {
+        const x = (i * 97 - distance * .035) % (W + 100);
+        const y = 40 + (i * 53) % 360;
+        ctx.fillStyle = i % 4 ? '#79a2b8' : '#00eaff';
+        ctx.fillText(stars[i % stars.length], x, y);
+      }
+    }
+
+    function drawSpike(o) {
+      const x = o.x - distance;
+      if (x < -60 || x > W + 60) return;
+      text(x + 2, groundY - 49, '▲', 48, '#ff4ad9');
+      text(x + 10, groundY - 43, '▮', 28, '#7d1d73');
+    }
+
+    function drawBlock(o) {
+      const x = o.x - distance;
+      if (x < -90 || x > W + 90) return;
+      ctx.strokeStyle = '#ff4ad9';
+      ctx.lineWidth = 3;
+      ctx.strokeRect(x, o.y, o.w, o.h);
+      ctx.fillStyle = '#251a48';
+      ctx.fillRect(x + 5, o.y + 5, o.w - 10, o.h - 10);
+      text(x + 15, o.y + 17, '▓▓', 24, '#ff78df');
+      text(x + 12, o.y + 46, 'DATA', 12, '#ffd4f6');
+    }
+
+    function drawPlayer() {
+      ctx.save();
+      ctx.translate(player.x + 21, player.y + 21);
+      ctx.rotate(player.grounded ? 0 : player.rot);
+      ctx.fillStyle = '#00eaff';
+      ctx.shadowBlur = 18;
+      ctx.shadowColor = '#00eaff';
+      ctx.fillRect(-21, -21, 42, 42);
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = '#071019';
+      ctx.fillRect(-14, -14, 28, 28);
+      ctx.strokeStyle = '#dffcff';
+      ctx.lineWidth = 3;
+      ctx.strokeRect(-21, -21, 42, 42);
+      ctx.restore();
+
+      if (state === 'playing') {
+        text(player.x - 10 - (distance % 34), player.y + 26, '···', 18, '#00eaff88');
+      }
+    }
+
+    function drawFinish() {
+      const x = levelLength - distance + 600;
+      if (x > W + 100 || x < -100) return;
+      ctx.fillStyle = '#b9fff7';
+      ctx.fillRect(x, groundY - 190, 6, 190);
+      text(x - 54, groundY - 220, 'END', 30, '#b9fff7');
+    }
+
+    function draw() {
+      ctx.save();
+      if (shake > .5) ctx.translate((Math.random() - .5) * shake, (Math.random() - .5) * shake);
+      drawBackground();
+      drawFinish();
+      obstacles.forEach(o => o.type === 'block' ? drawBlock(o) : drawSpike(o));
+      particles.forEach(p => text(p.x, p.y, p.char, 16, `rgba(255,255,255,${p.life})`));
+      drawPlayer();
+      ctx.restore();
+
+      if (state === 'playing') {
+        text(24, H - 38, `DIST ${String(Math.floor(distance)).padStart(5,'0')}`, 12, '#91adc2');
+      }
+    }
+
+    function loop(now) {
+      const dt = Math.min((now - lastTime) / 1000, .032);
+      lastTime = now;
+      update(dt);
+      draw();
+      requestAnimationFrame(loop);
+    }
+    lastTime = performance.now();
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>

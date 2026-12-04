@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Lamp Light</title>
+    <style>
+      body {
+        background-color: #111; /* Dark room background so the light stands out */
+        color: white;
+        font-family: sans-serif;
+      }
+
+      #lampTable {
+        background-color: #1a1a1a; /* Lamp off state */
+        border-color: #444;
+        text-align: center;
+        transition: all 0.3s ease; /* Smooth turn-on/off effect */
+      }
+
+      /* Lamp ON state with radial light gradient */
+      #lampTable.lamp-on {
+        background-color: #2a2410;
+        background-image: radial-gradient(
+          circle at center, 
+          rgba(255, 255, 200, 0.95) 0%,   /* Bright white-yellow bulb core */
+          rgba(255, 215, 0, 0.6) 35%,     /* Warm yellow glow */
+          rgba(255, 140, 0, 0.15) 70%,    /* Soft orange fade */
+          transparent 100%
+        );
+        box-shadow: 0 0 60px rgba(255, 215, 0, 0.4); /* Outer light spill */
+        color: #222; /* Darker text so it remains readable when lit */
+      }
+
+      .swithch {
+        margin-top: 20px;
+        padding: 40px 40px; 
+        font-size: 50px; 
+        background-color: #1a1a1a; /* Lamp off state */
+        border-color: #444;
+        text-align: center;
+        transition: all 0.3s ease; /* Smooth turn-on/off effect */
+      }
+    </style>
+</head>
+<body>
+
+<table id="lampTable" border="1">
+  <tr>
+    <td width="300" height="300">lamp</td>
+    <td width="300" height="300">lamp</td>
+  </tr>
+  <tr>
+    <td width="300" height="250">lamp</td>
+    <td width="300" height="250">lamp</td>
+  </tr>
+</table>
+
+<button class="swithch" onclick="lampOn(); button(); g">Lamp Button</button>
+
+<script>
+function lampOn() {
+    const table = document.getElementById("lampTable");
+    table.classList.toggle("lamp-on");
+}
+function button() {
+    const button = document.querySelector(".swithch");
+    button.style.backgroundColor = button.style.backgroundColor === "yellow" ? "black" : "yellow";
+}
+</script>
+
+</body>
+</html>

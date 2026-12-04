@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Mini Geometry Dash + Level Editor</title>
+<style>
+body{
+    margin:0;
+    background:#111;
+    color:white;
+    font-family:Arial;
+    text-align:center;
+}
+canvas{
+    border:2px solid white;
+    background:#222;
+    margin-top:10px;
+}
+button{
+    margin:5px;
+    padding:8px 15px;
+}
+textarea{
+    width:800px;
+    height:80px;
+}
+</style>
+</head>
+<body>
+
+<h1>Mini Geometry Dash</h1>
+
+<button onclick="mode='play'">Play</button>
+<button onclick="mode='edit'">Editor</button>
+<button onclick="exportLevel()">Export</button>
+<button onclick="importLevel()">Import</button>
+
+<br>
+
+<canvas id="game" width="800" height="300"></canvas>
+
+<br>
+<textarea id="levelData"></textarea>
+
+<script>
+const canvas = document.getElementById("game");
+const ctx = canvas.getContext("2d");
+
+let mode = "play";
+
+let player = {
+    x:100,
+    y:220,
+    w:30,
+    h:30,
+    dy:0,
+    grounded:false
+};
+
+let gravity = 0.6;
+let speed = 4;
+
+let obstacles = [
+    {x:400,y:250,w:30,h:50},
+    {x:550,y:220,w:40,h:80}
+];
+
+function resetPlayer(){
+    player.x = 100;
+    player.y = 220;
+    player.dy = 0;
+}
+
+function jump(){
+    if(player.grounded){
+        player.dy = -12;
+        player.grounded = false;
+    }
+}
+
+document.addEventListener("keydown",e=>{
+    if(e.code==="Space") jump();
+});
+
+canvas.addEventListener("click",e=>{
+    if(mode !== "edit") return;
+
+    const rect = canvas.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+
+    obstacles.push({
+        x:Math.floor(x/20)*20,
+        y:Math.floor(y/20)*20,
+        w:20,
+        h:20
+    });
+});
+
+function collision(a,b){
+    return (
+        a.x < b.x+b.w &&
+        a.x+a.w > b.x &&
+        a.y < b.y+b.h &&
+        a.y+a.h > b.y
+    );
+}
+
+function update(){
+    if(mode==="play"){
+
+        player.dy += gravity;
+        player.y += player.dy;
+
+        if(player.y + player.h >= 250){
+            player.y = 250 - player.h;
+            player.dy = 0;
+            player.grounded = true;
+        }
+
+        for(let ob of obstacles){
+            ob.x -= speed;
+
+            if(collision(player,ob)){
+                alert("Game Over");
+                location.reload();
+            }
+        }
+    }
+}
+
+function draw(){
+    ctx.clearRect(0,0,800,300);
+
+    ctx.fillStyle="#555";
+    ctx.fillRect(0,250,800,50);
+
+    ctx.fillStyle="cyan";
+    ctx.fillRect(player.x,player.y,player.w,player.h);
+
+    ctx.fillStyle="red";
+    obstacles.forEach(o=>{
+        ctx.fillRect(o.x,o.y,o.w,o.h);
+    });
+
+    if(mode==="edit"){
+        ctx.strokeStyle="yellow";
+
+        for(let x=0;x<800;x+=20){
+            ctx.beginPath();
+            ctx.moveTo(x,0);
+            ctx.lineTo(x,300);
+            ctx.stroke();
+        }
+
+        for(let y=0;y<300;y+=20){
+            ctx.beginPath();
+            ctx.moveTo(0,y);
+            ctx.lineTo(800,y);
+            ctx.stroke();
+        }
+    }
+}
+
+function exportLevel(){
+    document.getElementById("levelData").value =
+        JSON.stringify(obstacles);
+}
+
+function importLevel(){
+    try{
+        obstacles =
+            JSON.parse(
+                document.getElementById("levelData").value
+            );
+    }catch{
+        alert("Invalid level data");
+    }
+}
+
+function loop(){
+    update();
+    draw();
+    requestAnimationFrame(loop);
+}
+
+loop();
+</script>
+
+</body>
+</html>

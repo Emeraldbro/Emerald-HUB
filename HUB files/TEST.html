@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>30x30 Color Mixer Grid</title>
+    <style>
+        :root {
+            --bg-color: #ffffff;
+            --text-color: #111111;
+            --panel-bg: #f0f0f0;
+            --border-color: #333333;
+            --grid-line: #cccccc;
+            --canvas-bg: #ffffff;
+            --active-outline: #000000;
+            --btn-active-bg: #333333;
+            --btn-active-text: #ffffff;
+        }
+
+        body.dark-mode {
+            --bg-color: #18181b;
+            --text-color: #f4f4f5;
+            --panel-bg: #27272a;
+            --border-color: #52525b;
+            --grid-line: #3f3f46;
+            --canvas-bg: #1e1e22;
+            --active-outline: #ffffff;
+            --btn-active-bg: #e4e4e7;
+            --btn-active-text: #18181b;
+        }
+
+        body {
+            font-family: sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            transition: background-color 0.2s, color 0.2s;
+            margin: 16px;
+        }
+
+        .top-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 10px;
+        }
+
+        .tab-bar {
+            display: flex;
+            gap: 4px;
+            border-bottom: 2px solid var(--border-color);
+            padding-bottom: 4px;
+        }
+
+        .tab-btn, .tool-btn, #theme-toggle, #clear-btn {
+            padding: 6px 12px;
+            cursor: pointer;
+            border: 1px solid var(--border-color);
+            background: var(--panel-bg);
+            color: var(--text-color);
+            font-weight: bold;
+        }
+
+        .tab-btn.active, .tool-btn.active {
+            background: var(--btn-active-bg);
+            color: var(--btn-active-text);
+        }
+
+        .tab-panel {
+            display: none;
+            margin-bottom: 10px;
+        }
+
+        .tab-panel.active {
+            display: block;
+        }
+
+        .controls-row {
+            margin-bottom: 10px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+            max-width: 560px;
+        }
+
+        .slider-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 6px;
+            width: 300px;
+        }
+
+        .slider-row label {
+            width: 20px;
+            font-weight: bold;
+        }
+
+        .slider-row input[type="range"] {
+            flex: 1;
+            cursor: pointer;
+        }
+
+        .slider-row span {
+            width: 32px;
+            text-align: right;
+            font-family: monospace;
+        }
+
+        .color-btn {
+            height: 32px;
+            padding: 0 12px;
+            cursor: pointer;
+            color: white;
+            border: 1px solid var(--border-color);
+            font-weight: bold;
+        }
+
+        .color-btn.light-text {
+            color: black;
+        }
+
+        .color-btn.active {
+            outline: 3px solid var(--active-outline);
+        }
+
+        #mix-toggle {
+            height: 32px;
+            padding: 0 12px;
+            cursor: pointer;
+            background: var(--panel-bg);
+            color: var(--text-color);
+            border: 1px solid var(--border-color);
+            font-weight: bold;
+        }
+
+        #mix-toggle.active {
+            background: var(--btn-active-bg);
+            color: var(--btn-active-text);
+        }
+
+        #brush-preview {
+            width: 30px;
+            height: 30px;
+            border: 2px solid var(--border-color);
+            display: inline-block;
+            background-color: rgb(255, 0, 0);
+        }
+
+        table {
+            border-collapse: collapse;
+            background-color: var(--canvas-bg);
+        }
+
+        td {
+            width: 18px;
+            height: 18px;
+            padding: 0;
+            box-sizing: border-box;
+            cursor: crosshair;
+            user-select: none;
+            border: 1px solid var(--grid-line);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="top-header">
+        <div class="tab-bar">
+            <button class="tab-btn active" onclick="switchTab('mixer-tab', this)">Color Mixer</button>
+            <button class="tab-btn" onclick="switchTab('common-tab', this)">Common Colors</button>
+            <button class="tab-btn" onclick="switchTab('sliders-tab', this)">RGB Sliders</button>
+        </div>
+        <button id="theme-toggle" onclick="toggleDarkMode()">Dark Mode</button>
+    </div>
+
+    <!-- Tab 1: Color Mixer -->
+    <div id="mixer-tab" class="tab-panel active">
+        <div class="controls-row">
+            <button class="color-btn active" style="background: rgb(255, 0, 0);" onclick="selectMixerColor([255, 0, 0], this)">Red</button>
+            <button class="color-btn" style="background: rgb(0, 0, 255);" onclick="selectMixerColor([0, 0, 255], this)">Blue</button>
+            <button class="color-btn" style="background: rgb(0, 128, 0);" onclick="selectMixerColor([0, 128, 0], this)">Green</button>
+            <button class="color-btn light-text" style="background: rgb(255, 255, 0);" onclick="selectMixerColor([255, 255, 0], this)">Yellow</button>
+        </div>
+        <div class="controls-row">
+            <button id="mix-toggle" onclick="toggleMixMode()">Mix Mode: OFF</button>
+        </div>
+    </div>
+
+    <!-- Tab 2: Common Colors -->
+    <div id="common-tab" class="tab-panel">
+        <div class="controls-row">
+            <button class="color-btn" style="background: rgb(0, 0, 0);" onclick="selectCommonColor('rgb(0, 0, 0)', this)">Black</button>
+            <button class="color-btn light-text" style="background: rgb(255, 255, 255);" onclick="selectCommonColor('rgb(255, 255, 255)', this)">White</button>
+            <button class="color-btn" style="background: rgb(128, 128, 128);" onclick="selectCommonColor('rgb(128, 128, 128)', this)">Gray</button>
+            <button class="color-btn" style="background: rgb(255, 165, 0);" onclick="selectCommonColor('rgb(255, 165, 0)', this)">Orange</button>
+            <button class="color-btn" style="background: rgb(128, 0, 128);" onclick="selectCommonColor('rgb(128, 0, 128)', this)">Purple</button>
+            <button class="color-btn light-text" style="background: rgb(255, 192, 203);" onclick="selectCommonColor('rgb(255, 192, 203)', this)">Pink</button>
+            <button class="color-btn" style="background: rgb(139, 69, 19);" onclick="selectCommonColor('rgb(139, 69, 19)', this)">Brown</button>
+            <button class="color-btn light-text" style="background: rgb(0, 255, 255);" onclick="selectCommonColor('rgb(0, 255, 255)', this)">Cyan</button>
+        </div>
+    </div>
+
+    <!-- Tab 3: RGB Sliders -->
+    <div id="sliders-tab" class="tab-panel">
+        <div class="slider-row">
+            <label for="r-slider" style="color: #ef4444;">R</label>
+            <input type="range" id="r-slider" min="0" max="255" value="255" oninput="updateFromSliders()">
+            <span id="r-val">255</span>
+        </div>
+        <div class="slider-row">
+            <label for="g-slider" style="color: #22c55e;">G</label>
+            <input type="range" id="g-slider" min="0" max="255" value="0" oninput="updateFromSliders()">
+            <span id="g-val">0</span>
+        </div>
+        <div class="slider-row">
+            <label for="b-slider" style="color: #3b82f6;">B</label>
+            <input type="range" id="b-slider" min="0" max="255" value="0" oninput="updateFromSliders()">
+            <span id="b-val">0</span>
+        </div>
+    </div>
+
+    <!-- Tools & Active Brush Row -->
+    <div class="controls-row">
+        <button id="tool-pen" class="tool-btn active" onclick="setTool('pen')">Pen</button>
+        <button id="tool-fill" class="tool-btn" onclick="setTool('fill')">Fill</button>
+        <button id="tool-eraser" class="tool-btn" onclick="setTool('eraser')">Eraser</button>
+        <button id="clear-btn" onclick="clearGrid()">Clear All</button>
+        <span>Brush:</span>
+        <div id="brush-preview"></div>
+        <span id="brush-rgb-label" style="font-family: monospace;">rgb(255, 0, 0)</span>
+    </div>
+
+    <table id="grid"></table>
+
+    <script>
+        let currentColor = "rgb(255, 0, 0)";
+        let currentTool = "pen"; // "pen", "fill", or "eraser"
+        let isDrawing = false;
+        let mixMode = false;
+        let selectedForMix = [];
+        const GRID_SIZE = 30;
+        const cells = []; // 2D array to store cell references for fast flood fill
+
+        // Track mouse button hold across the entire window
+        window.addEventListener("mousedown", () => isDrawing = true);
+        window.addEventListener("mouseup", () => isDrawing = false);
+
+        // Build the 30x30 grid with click-and-drag + flood fill support
+        const gridTable = document.getElementById("grid");
+        for (let r = 0; r < GRID_SIZE; r++) {
+            const tr = document.createElement("tr");
+            const rowCells = [];
+            for (let c = 0; c < GRID_SIZE; c++) {
+                const td = document.createElement("td");
+                td.dataset.row = r;
+                td.dataset.col = c;
+
+                td.addEventListener("dragstart", (e) => e.preventDefault());
+
+                td.addEventListener("mousedown", function(e) {
+                    e.preventDefault();
+                    if (currentTool === "fill") {
+                        floodFill(r, c, currentColor);
+                    } else {
+                        applyTool(this);
+                    }
+                });
+
+                td.addEventListener("mouseenter", function() {
+                    if (isDrawing && currentTool !== "fill") {
+                        applyTool(this);
+                    }
+                });
+
+                tr.appendChild(td);
+                rowCells.push(td);
+            }
+            gridTable.appendChild(tr);
+            cells.push(rowCells);
+        }
+
+        function applyTool(cell) {
+            if (currentTool === "pen") {
+                cell.style.backgroundColor = currentColor;
+            } else if (currentTool === "eraser") {
+                cell.style.backgroundColor = "";
+            }
+        }
+
+        function floodFill(startRow, startCol, replacementColor) {
+            const targetColor = cells[startRow][startCol].style.backgroundColor;
+
+            // Do nothing if the clicked area is already the active brush color
+            if (targetColor === replacementColor) return;
+
+            const queue = [[startRow, startCol]];
+            const visited = Array.from({ length: GRID_SIZE }, () => Array(GRID_SIZE).fill(false));
+            visited[startRow][startCol] = true;
+
+            while (queue.length > 0) {
+                const [r, c] = queue.shift();
+                cells[r][c].style.backgroundColor = replacementColor;
+
+                const neighbors = [
+                    [r - 1, c],
+                    [r + 1, c],
+                    [r, c - 1],
+                    [r, c + 1]
+                ];
+
+                for (const [nr, nc] of neighbors) {
+                    if (
+                        nr >= 0 && nr < GRID_SIZE &&
+                        nc >= 0 && nc < GRID_SIZE &&
+                        !visited[nr][nc] &&
+                        cells[nr][nc].style.backgroundColor === targetColor
+                    ) {
+                        visited[nr][nc] = true;
+                        queue.push([nr, nc]);
+                    }
+                }
+            }
+        }
+
+        function setTool(tool) {
+            currentTool = tool;
+            document.getElementById("tool-pen").classList.toggle("active", tool === "pen");
+            document.getElementById("tool-fill").classList.toggle("active", tool === "fill");
+            document.getElementById("tool-eraser").classList.toggle("active", tool === "eraser");
+        }
+
+        function clearGrid() {
+            for (let r = 0; r < GRID_SIZE; r++) {
+                for (let c = 0; c < GRID_SIZE; c++) {
+                    cells[r][c].style.backgroundColor = "";
+                }
+            }
+        }
+
+        function toggleDarkMode() {
+            const isDark = document.body.classList.toggle("dark-mode");
+            document.getElementById("theme-toggle").textContent = isDark ? "Light Mode" : "Dark Mode";
+        }
+
+        function switchTab(tabId, tabBtn) {
+            document.querySelectorAll(".tab-panel").forEach(panel => panel.classList.remove("active"));
+            document.querySelectorAll(".tab-btn").forEach(btn => btn.classList.remove("active"));
+
+            document.getElementById(tabId).classList.add("active");
+            tabBtn.classList.add("active");
+
+            if (tabId === "sliders-tab") {
+                syncSlidersToBrush();
+            }
+        }
+
+        function toggleMixMode() {
+            mixMode = !mixMode;
+            selectedForMix = [];
+            const toggleBtn = document.getElementById("mix-toggle");
+            toggleBtn.textContent = mixMode ? "Mix Mode: ON (Pick 2)" : "Mix Mode: OFF";
+            toggleBtn.classList.toggle("active", mixMode);
+            clearButtonOutlines();
+        }
+
+        function clearButtonOutlines() {
+            document.querySelectorAll(".color-btn").forEach(btn => btn.classList.remove("active"));
+        }
+
+        function selectMixerColor(rgbArray, btnElement) {
+            if (currentTool === "eraser") setTool("pen");
+            if (!mixMode) {
+                clearButtonOutlines();
+                btnElement.classList.add("active");
+                updateBrush(`rgb(${rgbArray[0]}, ${rgbArray[1]}, ${rgbArray[2]})`);
+            } else {
+                if (selectedForMix.length === 2) {
+                    selectedForMix = [];
+                    clearButtonOutlines();
+                }
+
+                selectedForMix.push(rgbArray);
+                btnElement.classList.add("active");
+
+                if (selectedForMix.length === 2) {
+                    const r = Math.round((selectedForMix[0][0] + selectedForMix[1][0]) / 2);
+                    const g = Math.round((selectedForMix[0][1] + selectedForMix[1][1]) / 2);
+                    const b = Math.round((selectedForMix[0][2] + selectedForMix[1][2]) / 2);
+
+                    updateBrush(`rgb(${r}, ${g}, ${b})`);
+                }
+            }
+        }
+
+        function selectCommonColor(rgbString, btnElement) {
+            if (currentTool === "eraser") setTool("pen");
+            clearButtonOutlines();
+            btnElement.classList.add("active");
+            updateBrush(rgbString);
+        }
+
+        function updateFromSliders() {
+            if (currentTool === "eraser") setTool("pen");
+            clearButtonOutlines();
+            const r = document.getElementById("r-slider").value;
+            const g = document.getElementById("g-slider").value;
+            const b = document.getElementById("b-slider").value;
+
+            document.getElementById("r-val").textContent = r;
+            document.getElementById("g-val").textContent = g;
+            document.getElementById("b-val").textContent = b;
+
+            updateBrush(`rgb(${r}, ${g}, ${b})`);
+        }
+
+        function syncSlidersToBrush() {
+            const match = currentColor.match(/\d+/g);
+            if (match) {
+                document.getElementById("r-slider").value = match[0];
+                document.getElementById("g-slider").value = match[1];
+                document.getElementById("b-slider").value = match[2];
+                document.getElementById("r-val").textContent = match[0];
+                document.getElementById("g-val").textContent = match[1];
+                document.getElementById("b-val").textContent = match[2];
+            }
+        }
+
+        function updateBrush(rgbString) {
+            currentColor = rgbString;
+            document.getElementById("brush-preview").style.backgroundColor = currentColor;
+            document.getElementById("brush-rgb-label").textContent = currentColor;
+        }
+    </script>
+</body>
+</html>

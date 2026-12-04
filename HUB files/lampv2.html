@@ -1,0 +1,91 @@
+<html>
+<head>
+    <title>Lamp</title>
+    <style>
+    body { text-align: center; }
+
+    .lamp {
+        margin: 20px auto;
+        border-collapse: collapse;
+        transition: background-color 0.6s ease, box-shadow 0.6s ease;
+    }
+
+    .switch-board {
+        display: inline-flex;
+        gap: 18px;
+    }
+
+    .button {
+        width: 100px;
+        height: 55px;
+        border: 4px solid #222;
+        border-radius: 30px;
+        color: white;
+        font-size: 16px;
+        font-weight: bold;
+        cursor: pointer;
+        box-shadow: inset 0 0 0 8px #555, 0 6px 10px rgba(0,0,0,0.25);
+        transition: transform 0.25s ease, filter 0.25s ease, box-shadow 0.25s ease;
+        background: linear-gradient(90deg, #ffd700 50%, #f5f5f5 50%);
+    }
+
+    .button::after {
+        content: "";
+        display: block;
+        width: 26px;
+        height: 26px;
+        margin: 0 auto;
+        border-radius: 50%;
+        background: rgba(255,255,255,0.7);
+        box-shadow: 0 2px 5px rgba(0,0,0,0.35);
+        transition: transform 0.35s cubic-bezier(.4, 1.7, .6, 1), background 0.25s ease;
+    }
+
+    .button:hover { transform: translateY(-3px); filter: brightness(1.08); }
+
+    .button.active {
+        transform: translateY(3px) scale(0.96);
+        box-shadow: inset 0 0 0 8px #777, 0 2px 4px rgba(0,0,0,0.25);
+    }
+
+    .button.active::after {
+        transform: translateX(36px) rotate(180deg);
+        background: #fff;
+    }
+
+    </style>
+</head>
+<body>
+    <table class="lamp" id="lampTable" width="300px" height="300px" border="1px">
+        <tr>
+            <td></td>
+            <td></td>
+        </tr>
+        <tr>
+            <td></td>
+            <td></td>
+        </tr>
+    </table>
+
+    <div class="switch-board">
+        <button id="lampSwitch" onclick="lamp()" class="button" aria-label="Switch lamp color">SWITCH</button>
+    </div>
+
+    <script>
+        var isYellow = true;
+
+        function lamp() {
+            isYellow = !isYellow;
+            var lampTable = document.getElementById("lampTable");
+            var color = isYellow ? "yellow" : "white";
+
+            lampTable.style.backgroundColor = color;
+            lampTable.style.boxShadow = isYellow
+                ? "0 0 35px rgba(255, 215, 0, 0.9)"
+                : "0 0 35px rgba(255, 255, 255, 0.9)";
+
+            document.getElementById("lampSwitch").classList.toggle("active", !isYellow);
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,300 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Symbol Dash</title>
+<style>
+* { box-sizing:border-box; }
+body {
+  margin:0;
+  background:#080817;
+  color:white;
+  font-family:monospace;
+  overflow:hidden;
+}
+#game {
+  display:block;
+  width:100%;
+  height:100vh;
+}
+#ui {
+  position:absolute;
+  top:20px;
+  width:100%;
+  text-align:center;
+  pointer-events:none;
+}
+h1 {
+  color:#00ffff;
+  letter-spacing:8px;
+  text-shadow:0 0 15px #00ffff;
+}
+#score {font-size:20px;color:#fff;}
+#hint {
+  position:absolute;
+  bottom:25px;
+  width:100%;
+  text-align:center;
+  color:#aaa;
+  font-size:13px;
+}
+#overlay {
+  position:absolute;
+  inset:0;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  flex-direction:column;
+  background:#080817bb;
+  text-align:center;
+}
+#overlay h2 {
+  font-size:40px;
+  color:#00ffff;
+  text-shadow:0 0 20px #00ffff;
+}
+button {
+  background:#00ffff;
+  color:#080817;
+  border:0;
+  padding:14px 35px;
+  font-size:18px;
+  font-weight:bold;
+  cursor:pointer;
+  font-family:monospace;
+  border-radius:5px;
+}
+</style>
+</head>
+<body>
+
+<canvas id="game"></canvas>
+
+<div id="ui">
+  <h1>SYMBOL DASH</h1>
+  <div id="score">0</div>
+</div>
+
+<div id="overlay">
+  <h2>SYMBOL DASH</h2>
+  <p>Letters. Symbols. Chaos.</p>
+  <button onclick="startGame()">PLAY</button>
+</div>
+
+<div id="hint">SPACE / UP / CLICK TO JUMP &nbsp; | &nbsp; R TO RESTART</div>
+
+<script>
+const canvas = document.getElementById("game");
+const ctx = canvas.getContext("2d");
+
+let W, H, ground;
+function resize() {
+  W = canvas.width = innerWidth;
+  H = canvas.height = innerHeight;
+  ground = H * 0.78;
+}
+resize();
+addEventListener("resize",resize);
+
+let player, obstacles, particles, speed, score, playing, dead;
+const symbols = ["@", "#", "%", "&", "!", "?", "$", "X", "Z", "7", "π", "∞", "λ"];
+const colors = ["#ff00ff","#00ffff","#ffff00","#ff5555","#aaff00"];
+
+function reset() {
+  player = {x:100,y:ground-45,size:38,vy:0,grounded:true,rotation:0};
+  obstacles = [];
+  particles = [];
+  speed = 6;
+  score = 0;
+  dead = false;
+}
+
+function startGame() {
+  reset();
+  playing = true;
+  document.getElementById("overlay").style.display="none";
+}
+
+function jump() {
+  if (!playing || dead) return;
+  if (player.grounded) {
+    player.vy = -15;
+    player.grounded = false;
+  }
+}
+
+addEventListener("keydown",e=>{
+  if (["Space","ArrowUp","KeyW"].includes(e.code)) {
+    e.preventDefault();
+    jump();
+  }
+  if (e.code==="KeyR") startGame();
+});
+canvas.addEventListener("pointerdown",jump);
+
+function spawn() {
+  const size = 35 + Math.random()*15;
+  const type = Math.random();
+  obstacles.push({
+    x:W+20,
+    y:ground-size,
+    size,
+    symbol:symbols[Math.floor(Math.random()*symbols.length)],
+    color:colors[Math.floor(Math.random()*colors.length)],
+    type:type > 0.75 ? "block" : "spike"
+  });
+}
+
+let spawnTimer=0;
+
+function drawBackground() {
+  ctx.fillStyle="#080817";
+  ctx.fillRect(0,0,W,H);
+
+  // Grid
+  ctx.strokeStyle="#171735";
+  ctx.lineWidth=1;
+  for(let x=0;x<W;x+=45) {
+    ctx.beginPath();
+    ctx.moveTo(x,0);
+    ctx.lineTo(x,H);
+    ctx.stroke();
+  }
+  for(let y=0;y<H;y+=45) {
+    ctx.beginPath();
+    ctx.moveTo(0,y);
+    ctx.lineTo(W,y);
+    ctx.stroke();
+  }
+
+  // Floating symbols
+  ctx.font="20px monospace";
+  ctx.fillStyle="#25254b";
+  for(let i=0;i<25;i++) {
+    const x=(i*137-score*0.25)%(W+50);
+    const y=50+(i*83)%Math.max(100,ground-80);
+    ctx.fillText(symbols[i%symbols.length],x,y);
+  }
+
+  // Ground
+  ctx.fillStyle="#171735";
+  ctx.fillRect(0,ground,W,H-ground);
+  ctx.fillStyle="#00ffff";
+  ctx.fillRect(0,ground,W,3);
+}
+
+function drawPlayer() {
+  ctx.save();
+  ctx.translate(player.x+19,player.y+19);
+  ctx.rotate(player.rotation);
+
+  ctx.shadowBlur=20;
+  ctx.shadowColor="#00ffff";
+  ctx.fillStyle="#00ffff";
+  ctx.fillRect(-19,-19,38,38);
+
+  ctx.shadowBlur=0;
+  ctx.fillStyle="#080817";
+  ctx.font="bold 25px monospace";
+  ctx.textAlign="center";
+  ctx.textBaseline="middle";
+  ctx.fillText("A",0,1);
+  ctx.restore();
+}
+
+function drawObstacles() {
+  obstacles.forEach(o=>{
+    ctx.save();
+    ctx.shadowBlur=15;
+    ctx.shadowColor=o.color;
+    ctx.fillStyle=o.color;
+
+    if(o.type==="spike") {
+      ctx.beginPath();
+      ctx.moveTo(o.x,o.y+o.size);
+      ctx.lineTo(o.x+o.size/2,o.y);
+      ctx.lineTo(o.x+o.size,o.y+o.size);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle="#080817";
+      ctx.font="bold 18px monospace";
+      ctx.textAlign="center";
+      ctx.fillText(o.symbol,o.x+o.size/2,o.y+o.size*.75);
+    } else {
+      ctx.fillRect(o.x,o.y,o.size,o.size);
+      ctx.shadowBlur=0;
+      ctx.fillStyle="#080817";
+      ctx.font="bold 22px monospace";
+      ctx.textAlign="center";
+      ctx.textBaseline="middle";
+      ctx.fillText(o.symbol,o.x+o.size/2,o.y+o.size/2);
+    }
+    ctx.restore();
+  });
+}
+
+function gameOver() {
+  playing=false;
+  dead=true;
+  document.getElementById("overlay").style.display="flex";
+  document.querySelector("#overlay h2").textContent="GAME OVER";
+  document.querySelector("#overlay p").textContent="Score: "+Math.floor(score);
+  document.querySelector("#overlay button").textContent="TRY AGAIN";
+}
+
+function update() {
+  if (!playing) return;
+
+  score += 0.12;
+  speed += 0.0015;
+  document.getElementById("score").textContent="SCORE: "+Math.floor(score);
+
+  player.vy += 0.75;
+  player.y += player.vy;
+
+  if(player.y+player.size>=ground) {
+    player.y=ground-player.size;
+    player.vy=0;
+    player.grounded=true;
+    player.rotation=Math.round(player.rotation/(Math.PI/2))*(Math.PI/2);
+  } else {
+    player.rotation+=0.09;
+  }
+
+  spawnTimer++;
+  if(spawnTimer>Math.max(48,100-speed*3)) {
+    spawn();
+    spawnTimer=0;
+  }
+
+  obstacles.forEach(o=>{
+    o.x-=speed;
+
+    const hitbox = o.type==="spike" ? 10 : 5;
+    if(
+      player.x+player.size-hitbox>o.x+hitbox &&
+      player.x+hitbox<o.x+o.size-hitbox &&
+      player.y+player.size-hitbox>o.y+hitbox &&
+      player.y+hitbox<o.y+o.size-hitbox
+    ) gameOver();
+  });
+
+  obstacles=obstacles.filter(o=>o.x>-100);
+}
+
+function loop() {
+  drawBackground();
+  if(playing) update();
+  drawObstacles();
+  if(player) drawPlayer();
+  requestAnimationFrame(loop);
+}
+
+reset();
+loop();
+</script>
+</body>
+</html>

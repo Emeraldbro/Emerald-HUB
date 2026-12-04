@@ -1,0 +1,302 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Text Dash</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#000;color:#fff;font:16px monospace;overflow:hidden}
+canvas{display:block;width:100vw;height:100vh}
+#hud{position:absolute;top:15px;left:15px;right:15px;pointer-events:none}
+#top{display:flex;justify-content:space-between}
+#bar{height:3px;background:#444;margin-top:10px}
+#progress{height:3px;background:white;width:0%}
+#menu{position:absolute;inset:0;background:#000;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:14px;text-align:center}
+button{background:white;color:black;border:0;padding:12px 20px;font:bold 15px monospace;cursor:pointer}
+button:disabled{opacity:.3}
+.small{font-size:12px;color:#aaa}
+#levels{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+</style>
+</head>
+<body>
+<div id="hud">
+ <div id="top"><span id="levelName">TEXT DASH</span><span id="percent">0%</span></div>
+ <div id="bar"><div id="progress"></div></div>
+ <div style="margin-top:8px">Attempts: <span id="attempts">0</span></div>
+</div>
+<canvas id="game"></canvas>
+<div id="menu">
+ <h1 id="title">TEXT DASH</h1>
+ <p id="description">An easy Geometry Dash inspired game.</p>
+ <div id="levels">
+  <button onclick="startLevel(0)">EASY</button>
+  <button onclick="startLevel(1)">NORMAL</button>
+  <button onclick="startLevel(2)">HARD</button>
+ </div>
+ <button id="play" onclick="startLevel(0)">PLAY</button>
+ <p class="small">SPACE / UP / CLICK = JUMP</p>
+ <p class="small">R = RESTART</p>
+</div>
+
+<script>
+const canvas=document.getElementById("game");
+const ctx=canvas.getContext("2d");
+
+let W,H,floor,ceiling;
+function resize(){
+ W=canvas.width=innerWidth;
+ H=canvas.height=innerHeight;
+ floor=H*.76;
+ ceiling=H*.12;
+}
+resize();
+addEventListener("resize",resize);
+
+const levels=[
+{
+ name:"01 - EASY",
+ length:2100,
+ speed:3.8,
+ objects:[
+ [350,"spike"],[650,"spike"],[950,"orb"],
+ [1200,"pad"],[1500,"double"],[1800,"spike"]
+ ]
+},
+{
+ name:"02 - NORMAL",
+ length:2600,
+ speed:4.8,
+ objects:[
+ [350,"spike"],[650,"double"],[1000,"orb"],
+ [1300,"pad"],[1600,"double"],[1900,"gravity"],
+ [2250,"spike"]
+ ]
+},
+{
+ name:"03 - HARD",
+ length:3000,
+ speed:5.5,
+ objects:[
+ [300,"double"],[650,"orb"],[900,"spike"],
+ [1200,"pad"],[1500,"double"],[1850,"speed"],
+ [2100,"orb"],[2400,"double"],[2700,"spike"]
+ ]
+}
+];
+
+let currentLevel=0,attempts=0;
+let player,objects,world,playing,completed;
+let speed,gravity,holding,mode,lastTime=0;
+
+function makeObjects(n){
+ return levels[n].objects.flatMap(([x,type])=>{
+  if(type==="double")return [
+   {x,type:"spike",w:30,h:30},
+   {x:x+40,type:"spike",w:30,h:30}
+  ];
+  if(type==="spike")return [{x,type,w:30,h:30}];
+  if(type==="orb")return [{x,y:floor-100,type,w:30,h:30,used:false}];
+  if(type==="pad")return [{x,y:floor-10,type,w:55,h:10,used:false}];
+  return [{x,y:ceiling,type,w:35,h:floor-ceiling,used:false}];
+ });
+}
+
+function startLevel(n){
+ currentLevel=n;
+ attempts++;
+ player={x:130,y:floor-32,w:32,h:32,vy:0,grounded:true};
+ objects=makeObjects(n);
+ world=0;
+ speed=levels[n].speed;
+ gravity=1;
+ mode="cube";
+ holding=false;
+ playing=true;
+ completed=false;
+
+ document.getElementById("menu").style.display="none";
+ document.getElementById("levelName").textContent=levels[n].name;
+ document.getElementById("attempts").textContent=attempts;
+ document.getElementById("progress").style.width="0%";
+ document.getElementById("play").onclick=()=>startLevel(currentLevel);
+}
+
+function jump(){
+ if(!playing)return;
+
+ if(mode==="wave"){
+  holding=true;
+  return;
+ }
+
+ let orb=objects.find(o=>
+  o.type==="orb"&&!o.used&&
+  Math.abs(o.x-world-player.x)<65&&
+  Math.abs(o.y-player.y)<100
+ );
+
+ if(orb){
+  player.vy=-15*gravity;
+  player.grounded=false;
+  orb.used=true;
+ }else if(player.grounded){
+  player.vy=-15*gravity;
+  player.grounded=false;
+ }
+}
+function release(){holding=false;}
+
+onkeydown=e=>{
+ if(["Space","ArrowUp","KeyW"].includes(e.code)){
+  e.preventDefault();
+  if(!e.repeat)jump();
+ }
+ if(e.code==="KeyR")startLevel(currentLevel);
+};
+onkeyup=e=>{
+ if(["Space","ArrowUp","KeyW"].includes(e.code))release();
+};
+canvas.onpointerdown=jump;
+canvas.onpointerup=release;
+canvas.onpointerleave=release;
+
+function hit(a,b){
+ return a.x+a.w>b.x&&a.x<b.x+b.w&&
+ a.y+a.h>b.y&&a.y<b.y+b.h;
+}
+
+function showMenu(title,description){
+ playing=false;
+ document.getElementById("title").textContent=title;
+ document.getElementById("description").textContent=description;
+ document.getElementById("menu").style.display="flex";
+ document.getElementById("play").textContent=
+  completed&&currentLevel<2?"NEXT LEVEL":"RETRY";
+ document.getElementById("play").onclick=()=>{
+  startLevel(completed&&currentLevel<2?currentLevel+1:currentLevel);
+ };
+}
+
+function update(dt){
+ if(!playing)return;
+ let f=dt/16.67;
+ world+=speed*f;
+
+ let progress=Math.min(100,world/levels[currentLevel].length*100);
+ document.getElementById("percent").textContent=Math.floor(progress)+"%";
+ document.getElementById("progress").style.width=progress+"%";
+
+ if(mode==="wave"){
+  player.vy=holding?-5:5;
+ }else{
+  player.vy+=.55*gravity*f;
+ }
+ player.y+=player.vy*f;
+
+ if(gravity===1&&player.y+player.h>=floor){
+  player.y=floor-player.h;
+  player.vy=0;
+  player.grounded=true;
+ }else if(gravity===-1&&player.y<=ceiling){
+  player.y=ceiling;
+  player.vy=0;
+  player.grounded=true;
+ }else player.grounded=false;
+
+ if(player.y<ceiling-10||player.y+player.h>floor+10){
+  showMenu("GAME OVER","Try again!");
+  return;
+ }
+
+ let box={x:player.x,y:player.y,w:player.w,h:player.h};
+
+ for(let o of objects){
+  let x=o.x-world+player.x;
+  if(x<-100||x>W+100)continue;
+
+  if(o.type==="spike"){
+   let b={x:x+12,y:floor-22,w:12,h:22};
+   if(hit(box,b)){
+    showMenu("GAME OVER","Try again!");
+    return;
+   }
+  }
+
+  if(o.type==="pad"&&!o.used&&hit(box,{x,y:o.y,w:o.w,h:o.h})){
+   o.used=true;
+   player.vy=-19*gravity;
+   player.grounded=false;
+  }
+
+  if(o.type==="gravity"&&!o.used&&hit(box,{x,y:o.y,w:o.w,h:o.h})){
+   o.used=true;
+   gravity*=-1;
+   player.vy=0;
+   player.grounded=false;
+  }
+
+  if(o.type==="speed"&&!o.used&&hit(box,{x,y:o.y,w:o.w,h:o.h})){
+   o.used=true;
+   speed+=1;
+  }
+ }
+
+ if(world>=levels[currentLevel].length){
+  completed=true;
+  showMenu("LEVEL COMPLETE!","Great job! You finished "+levels[currentLevel].name);
+ }
+}
+
+function draw(){
+ ctx.clearRect(0,0,W,H);
+ ctx.fillStyle="white";
+ ctx.fillRect(0,floor,W,2);
+ ctx.fillRect(0,ceiling,W,1);
+
+ let end=levels[currentLevel].length-world+player.x;
+ if(end<W+50){
+  ctx.font="bold 20px monospace";
+  ctx.fillText("END",end,floor-60);
+  ctx.fillRect(end,floor-45,2,45);
+ }
+
+ for(let o of objects){
+  let x=o.x-world+player.x;
+  if(x<-100||x>W+100)continue;
+
+  ctx.fillStyle="white";
+  ctx.font="bold 25px monospace";
+
+  if(o.type==="spike")ctx.fillText("^",x,floor-3);
+  if(o.type==="orb"&&!o.used)ctx.fillText("(O)",x,floor-95);
+  if(o.type==="pad")ctx.fillText("^^^^",x,floor-5);
+  if(o.type==="gravity")ctx.fillText("G",x,ceiling+40);
+  if(o.type==="speed")ctx.fillText("S",x,ceiling+40);
+ }
+
+ ctx.font="bold 32px monospace";
+ ctx.fillText(mode==="wave"?"▶":"A",player.x,player.y+28);
+
+ ctx.font="13px monospace";
+ ctx.fillText("SPACE / CLICK: JUMP",15,H-18);
+}
+
+function loop(t){
+ let dt=Math.min(t-lastTime,40)||16.67;
+ lastTime=t;
+ update(dt);
+ draw();
+ requestAnimationFrame(loop);
+}
+
+startLevel(0);
+playing=false;
+document.getElementById("menu").style.display="flex";
+document.getElementById("title").textContent="TEXT DASH";
+document.getElementById("description").textContent="Choose a difficulty and start playing.";
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

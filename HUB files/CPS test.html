@@ -1,0 +1,814 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CPS Arena — Clicks Per Second Test</title>
+  <style>
+    :root {
+      --bg: #0b0f19;
+      --panel: #131a2a;
+      --panel-hover: #192236;
+      --border: #23304d;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-glow: rgba(56, 189, 248, 0.35);
+      --success: #34d399;
+      --warning: #fbbf24;
+      --danger: #f87171;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top, #131c31 0%, var(--bg) 65%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      overflow-x: hidden;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 760px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-badge {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #38bdf8, #818cf8);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      color: #0b0f19;
+      font-size: 1rem;
+      box-shadow: 0 0 20px var(--accent-glow);
+    }
+
+    h1 {
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .controls-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      padding: 10px 14px;
+      border-radius: 14px;
+    }
+
+    .durations {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .dur-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--muted);
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .dur-btn:hover {
+      color: var(--text);
+      background: var(--panel-hover);
+    }
+
+    .dur-btn.active {
+      background: rgba(56, 189, 248, 0.15);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .space-toggle {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.85rem;
+      color: var(--muted);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .space-toggle input {
+      accent-color: var(--accent);
+      width: 16px;
+      height: 16px;
+      cursor: pointer;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+
+    .stat-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      text-align: center;
+    }
+
+    .stat-label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .stat-value {
+      font-size: 1.65rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stat-value.accent { color: var(--accent); }
+    .stat-value.success { color: var(--success); }
+
+    .click-pad {
+      position: relative;
+      height: 310px;
+      background: linear-gradient(180deg, #131c31 0%, #0f1626 100%);
+      border: 2px solid var(--border);
+      border-radius: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      cursor: pointer;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: manipulation;
+      overflow: hidden;
+      transition: border-color 0.15s ease, transform 0.05s ease, box-shadow 0.2s ease;
+    }
+
+    .click-pad:hover {
+      border-color: #33466e;
+    }
+
+    .click-pad.running {
+      border-color: var(--accent);
+      box-shadow: 0 0 35px rgba(56, 189, 248, 0.14);
+    }
+
+    .click-pad.pressed {
+      transform: scale(0.992);
+    }
+
+    .pad-title {
+      font-size: 1.6rem;
+      font-weight: 800;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .pad-sub {
+      margin-top: 8px;
+      font-size: 0.95rem;
+      color: var(--muted);
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .progress-bar {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      height: 5px;
+      width: 100%;
+      background: linear-gradient(90deg, var(--accent), #818cf8);
+      transform-origin: left;
+      transform: scaleX(1);
+      pointer-events: none;
+    }
+
+    /* Click effects */
+    .ripple {
+      position: absolute;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(56, 189, 248, 0.35) 0%, transparent 70%);
+      transform: translate(-50%, -50%) scale(0);
+      animation: rippleAnim 0.55s ease-out forwards;
+      pointer-events: none;
+    }
+
+    @keyframes rippleAnim {
+      to {
+        transform: translate(-50%, -50%) scale(3.5);
+        opacity: 0;
+      }
+    }
+
+    .plus-one {
+      position: absolute;
+      font-weight: 800;
+      font-size: 1.05rem;
+      color: var(--accent);
+      pointer-events: none;
+      user-select: none;
+      animation: floatUp 0.65s ease-out forwards;
+      z-index: 3;
+    }
+
+    @keyframes floatUp {
+      0% {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(0.9);
+      }
+      100% {
+        opacity: 0;
+        transform: translate(-50%, -170%) scale(1.15);
+      }
+    }
+
+    /* Results Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(6, 9, 17, 0.8);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      width: 100%;
+      max-width: 480px;
+      padding: 26px;
+      text-align: center;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.6);
+      animation: modalIn 0.2s ease-out;
+    }
+
+    @keyframes modalIn {
+      from { opacity: 0; transform: scale(0.94); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .rank-badge {
+      display: inline-block;
+      padding: 5px 14px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      margin-bottom: 10px;
+    }
+
+    .final-cps {
+      font-size: 3.2rem;
+      font-weight: 900;
+      line-height: 1.05;
+      margin: 6px 0;
+      background: linear-gradient(135deg, #38bdf8, #34d399);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .final-sub {
+      color: var(--muted);
+      font-size: 0.95rem;
+      margin-bottom: 18px;
+    }
+
+    .modal-metrics {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .mini-metric {
+      background: #0d1322;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+    }
+
+    .mini-metric span {
+      display: block;
+      font-size: 0.72rem;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+
+    .mini-metric strong {
+      font-size: 1.15rem;
+      margin-top: 2px;
+      display: block;
+    }
+
+    .chart-wrap {
+      background: #0d1322;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      margin-bottom: 18px;
+    }
+
+    .chart-label {
+      font-size: 0.72rem;
+      color: var(--muted);
+      text-align: left;
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    canvas {
+      width: 100%;
+      height: 90px;
+      display: block;
+    }
+
+    .retry-btn {
+      width: 100%;
+      padding: 13px;
+      border-radius: 12px;
+      border: none;
+      background: var(--accent);
+      color: #0b0f19;
+      font-weight: 800;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: opacity 0.15s ease, transform 0.1s ease;
+    }
+
+    .retry-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .retry-btn:not(:disabled):hover {
+      opacity: 0.92;
+    }
+
+    @media (max-width: 600px) {
+      .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .click-pad {
+        height: 250px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="brand">
+        <div class="brand-badge">CPS</div>
+        <h1>CPS Arena</h1>
+      </div>
+      <label class="space-toggle">
+        <input type="checkbox" id="spaceToggle" />
+        Enable Spacebar
+      </label>
+    </header>
+
+    <div class="controls-bar">
+      <div class="durations" id="durationButtons">
+        <button class="dur-btn" data-sec="1">1s</button>
+        <button class="dur-btn active" data-sec="5">5s</button>
+        <button class="dur-btn" data-sec="10">10s</button>
+        <button class="dur-btn" data-sec="15">15s</button>
+        <button class="dur-btn" data-sec="30">30s</button>
+        <button class="dur-btn" data-sec="60">60s</button>
+      </div>
+      <button class="dur-btn" id="resetQuickBtn" title="Reset test">Reset</button>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">Time Left</div>
+        <div class="stat-value" id="timeDisplay">5.00s</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Clicks</div>
+        <div class="stat-value" id="clicksDisplay">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Live CPS</div>
+        <div class="stat-value accent" id="cpsDisplay">0.00</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Best (<span id="bestModeLabel">5s</span>)</div>
+        <div class="stat-value success" id="bestDisplay">0.00</div>
+      </div>
+    </div>
+
+    <div class="click-pad" id="clickPad" role="button" tabindex="0" aria-label="Click test area">
+      <div class="pad-title" id="padTitle">Click here to start</div>
+      <div class="pad-sub" id="padSub">Timer starts on your very first click</div>
+      <div class="progress-bar" id="progressBar"></div>
+    </div>
+  </div>
+
+  <!-- Results Modal -->
+  <div class="modal-backdrop" id="resultsModal">
+    <div class="modal">
+      <div class="rank-badge" id="rankBadge">Speed Rank</div>
+      <div class="final-cps" id="finalCps">0.00 CPS</div>
+      <div class="final-sub" id="finalSummary">0 clicks in 5 seconds</div>
+
+      <div class="modal-metrics">
+        <div class="mini-metric">
+          <span>Total Clicks</span>
+          <strong id="modalClicks">0</strong>
+        </div>
+        <div class="mini-metric">
+          <span>Peak 1s CPS</span>
+          <strong id="modalPeak">0.0</strong>
+        </div>
+        <div class="mini-metric">
+          <span>Mode Best</span>
+          <strong id="modalBest">0.00</strong>
+        </div>
+      </div>
+
+      <div class="chart-wrap">
+        <div class="chart-label">CPS Consistency Over Time</div>
+        <canvas id="cpsChart" width="420" height="90"></canvas>
+      </div>
+
+      <button class="retry-btn" id="retryBtn">Try Again</button>
+    </div>
+  </div>
+
+  <script>
+    const clickPad = document.getElementById("clickPad");
+    const padTitle = document.getElementById("padTitle");
+    const padSub = document.getElementById("padSub");
+    const progressBar = document.getElementById("progressBar");
+
+    const timeDisplay = document.getElementById("timeDisplay");
+    const clicksDisplay = document.getElementById("clicksDisplay");
+    const cpsDisplay = document.getElementById("cpsDisplay");
+    const bestDisplay = document.getElementById("bestDisplay");
+    const bestModeLabel = document.getElementById("bestModeLabel");
+
+    const durationButtons = document.getElementById("durationButtons");
+    const resetQuickBtn = document.getElementById("resetQuickBtn");
+    const spaceToggle = document.getElementById("spaceToggle");
+
+    const resultsModal = document.getElementById("resultsModal");
+    const rankBadge = document.getElementById("rankBadge");
+    const finalCps = document.getElementById("finalCps");
+    const finalSummary = document.getElementById("finalSummary");
+    const modalClicks = document.getElementById("modalClicks");
+    const modalPeak = document.getElementById("modalPeak");
+    const modalBest = document.getElementById("modalBest");
+    const retryBtn = document.getElementById("retryBtn");
+    const cpsChart = document.getElementById("cpsChart");
+
+    let duration = 5;
+    let state = "idle"; // idle | running | finished
+    let clicks = 0;
+    let startTime = 0;
+    let rafId = null;
+    let clickTimestamps = [];
+    let cpsHistory = [];
+    let lastSampleTime = 0;
+
+    function getBestKey(sec) {
+      return `cps_arena_best_${sec}`;
+    }
+
+    function getBestScore(sec) {
+      return parseFloat(localStorage.getItem(getBestKey(sec)) || "0");
+    }
+
+    function setBestScore(sec, val) {
+      localStorage.setItem(getBestKey(sec), val.toFixed(2));
+    }
+
+    function getRank(cps) {
+      if (cps >= 14) return "⚡ Overclocked Cyborg";
+      if (cps >= 11) return "🔥 Jitter / Butterfly Pro";
+      if (cps >= 8.5) return "🐆 Rapid Cheetah";
+      if (cps >= 6.5) return "🎯 Solid Clicker";
+      if (cps >= 4.5) return "👍 Casual Tapper";
+      return "🐢 Chill Turtle";
+    }
+
+    function resetTest() {
+      cancelAnimationFrame(rafId);
+      state = "idle";
+      clicks = 0;
+      clickTimestamps = [];
+      cpsHistory = [];
+      lastSampleTime = 0;
+
+      clickPad.classList.remove("running");
+      padTitle.textContent = "Click here to start";
+      padSub.textContent = spaceToggle.checked
+        ? "Click inside the box or press Spacebar"
+        : "Timer starts on your very first click";
+      progressBar.style.transform = "scaleX(1)";
+
+      timeDisplay.textContent = `${duration.toFixed(2)}s`;
+      clicksDisplay.textContent = "0";
+      cpsDisplay.textContent = "0.00";
+      bestModeLabel.textContent = `${duration}s`;
+      bestDisplay.textContent = getBestScore(duration).toFixed(2);
+      resultsModal.classList.remove("open");
+    }
+
+    function spawnEffect(x, y) {
+      const rect = clickPad.getBoundingClientRect();
+      const posX = x !== null ? x - rect.left : rect.width / 2 + (Math.random() * 80 - 40);
+      const posY = y !== null ? y - rect.top : rect.height / 2 + (Math.random() * 40 - 20);
+
+      // Ripple
+      const ripple = document.createElement("span");
+      ripple.className = "ripple";
+      ripple.style.width = "90px";
+      ripple.style.height = "90px";
+      ripple.style.left = `${posX}px`;
+      ripple.style.top = `${posY}px`;
+      clickPad.appendChild(ripple);
+      ripple.addEventListener("animationend", () => ripple.remove());
+
+      // Floating +1
+      const plus = document.createElement("span");
+      plus.className = "plus-one";
+      plus.textContent = "+1";
+      plus.style.left = `${posX}px`;
+      plus.style.top = `${posY}px`;
+      clickPad.appendChild(plus);
+      plus.addEventListener("animationend", () => plus.remove());
+    }
+
+    function registerClick(clientX = null, clientY = null) {
+      if (state === "finished") return;
+
+      const now = performance.now();
+
+      if (state === "idle") {
+        state = "running";
+        startTime = now;
+        lastSampleTime = now;
+        clickPad.classList.add("running");
+        padTitle.textContent = "Keep clicking!";
+        padSub.textContent = "Go as fast as you can";
+        rafId = requestAnimationFrame(updateLoop);
+      }
+
+      const elapsed = (now - startTime) / 1000;
+      if (elapsed >= duration) {
+        finishTest();
+        return;
+      }
+
+      clicks++;
+      clickTimestamps.push(now);
+      clicksDisplay.textContent = clicks;
+
+      const currentCps = clicks / Math.max(elapsed, 0.05);
+      cpsDisplay.textContent = currentCps.toFixed(2);
+
+      spawnEffect(clientX, clientY);
+    }
+
+    function updateLoop(now) {
+      if (state !== "running") return;
+
+      const elapsed = (now - startTime) / 1000;
+      const remaining = Math.max(0, duration - elapsed);
+
+      timeDisplay.textContent = `${remaining.toFixed(2)}s`;
+      progressBar.style.transform = `scaleX(${remaining / duration})`;
+
+      if (elapsed > 0) {
+        cpsDisplay.textContent = (clicks / elapsed).toFixed(2);
+      }
+
+      // Sample live CPS every 150ms for the sparkline
+      if (now - lastSampleTime >= 150) {
+        lastSampleTime = now;
+        const recent = clickTimestamps.filter((t) => now - t <= 1000).length;
+        cpsHistory.push(elapsed < 1 ? clicks / Math.max(elapsed, 0.15) : recent);
+      }
+
+      if (remaining <= 0) {
+        finishTest();
+        return;
+      }
+
+      rafId = requestAnimationFrame(updateLoop);
+    }
+
+    function calculatePeakCps() {
+      if (clickTimestamps.length === 0) return 0;
+      if (duration <= 1) return clicks / duration;
+
+      let maxInWindow = 0;
+      let left = 0;
+      for (let right = 0; right < clickTimestamps.length; right++) {
+        while (clickTimestamps[right] - clickTimestamps[left] > 1000) {
+          left++;
+        }
+        maxInWindow = Math.max(maxInWindow, right - left + 1);
+      }
+      return maxInWindow;
+    }
+
+    function drawSparkline(data) {
+      const ctx = cpsChart.getContext("2d");
+      const w = cpsChart.width;
+      const h = cpsChart.height;
+      ctx.clearRect(0, 0, w, h);
+
+      if (data.length < 2) {
+        data = [clicks / duration, clicks / duration];
+      }
+
+      const maxVal = Math.max(...data, 1) * 1.15;
+      const stepX = w / (data.length - 1);
+
+      // Gradient fill
+      const grad = ctx.createLinearGradient(0, 0, 0, h);
+      grad.addColorStop(0, "rgba(56, 189, 248, 0.35)");
+      grad.addColorStop(1, "rgba(56, 189, 248, 0.0)");
+
+      ctx.beginPath();
+      ctx.moveTo(0, h);
+      data.forEach((val, i) => {
+        const x = i * stepX;
+        const y = h - (val / maxVal) * (h - 12) - 6;
+        ctx.lineTo(x, y);
+      });
+      ctx.lineTo(w, h);
+      ctx.closePath();
+      ctx.fillStyle = grad;
+      ctx.fill();
+
+      // Line stroke
+      ctx.beginPath();
+      data.forEach((val, i) => {
+        const x = i * stepX;
+        const y = h - (val / maxVal) * (h - 12) - 6;
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      });
+      ctx.strokeStyle = "#38bdf8";
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+    }
+
+    function finishTest() {
+      cancelAnimationFrame(rafId);
+      state = "finished";
+      clickPad.classList.remove("running");
+
+      timeDisplay.textContent = "0.00s";
+      progressBar.style.transform = "scaleX(0)";
+
+      const finalScore = clicks / duration;
+      cpsDisplay.textContent = finalScore.toFixed(2);
+
+      const prevBest = getBestScore(duration);
+      const isNewBest = finalScore > prevBest;
+      const bestScore = isNewBest ? finalScore : prevBest;
+      if (isNewBest) {
+        setBestScore(duration, finalScore);
+        bestDisplay.textContent = finalScore.toFixed(2);
+      }
+
+      rankBadge.textContent = isNewBest
+        ? `🏆 New Record! • ${getRank(finalScore)}`
+        : getRank(finalScore);
+      finalCps.textContent = `${finalScore.toFixed(2)} CPS`;
+      finalSummary.textContent = `${clicks} clicks in ${duration} second${duration > 1 ? "s" : ""}`;
+      modalClicks.textContent = clicks;
+      modalPeak.textContent = calculatePeakCps().toFixed(1);
+      modalBest.textContent = `${bestScore.toFixed(2)} CPS`;
+
+      drawSparkline(cpsHistory);
+      resultsModal.classList.add("open");
+
+      // Prevent accidental instant dismissal from rapid post-test clicks
+      retryBtn.disabled = true;
+      retryBtn.textContent = "Wait 1s...";
+      setTimeout(() => {
+        retryBtn.disabled = false;
+        retryBtn.textContent = "Try Again";
+      }, 1000);
+    }
+
+    // Zero-latency pointer handling
+    clickPad.addEventListener("pointerdown", (e) => {
+      if (e.button !== 0 && e.pointerType === "mouse") return;
+      clickPad.classList.add("pressed");
+      registerClick(e.clientX, e.clientY);
+    });
+
+    window.addEventListener("pointerup", () => {
+      clickPad.classList.remove("pressed");
+    });
+
+    clickPad.addEventListener("contextmenu", (e) => e.preventDefault());
+
+    // Optional Spacebar support (blocks key hold repeat)
+    window.addEventListener("keydown", (e) => {
+      if (e.code === "Space" && spaceToggle.checked && state !== "finished") {
+        e.preventDefault();
+        if (!e.repeat) {
+          clickPad.classList.add("pressed");
+          registerClick();
+        }
+      }
+    });
+
+    window.addEventListener("keyup", (e) => {
+      if (e.code === "Space") {
+        clickPad.classList.remove("pressed");
+      }
+    });
+
+    // Duration selector
+    durationButtons.addEventListener("click", (e) => {
+      const btn = e.target.closest(".dur-btn");
+      if (!btn || !btn.dataset.sec) return;
+
+      document.querySelectorAll("#durationButtons .dur-btn").forEach((b) =>
+        b.classList.remove("active")
+      );
+      btn.classList.add("active");
+      duration = parseInt(btn.dataset.sec, 10);
+      resetTest();
+    });
+
+    spaceToggle.addEventListener("change", () => {
+      if (state === "idle") {
+        padSub.textContent = spaceToggle.checked
+          ? "Click inside the box or press Spacebar"
+          : "Timer starts on your very first click";
+      }
+    });
+
+    resetQuickBtn.addEventListener("click", resetTest);
+    retryBtn.addEventListener("click", resetTest);
+
+    // Initialize
+    resetTest();
+  </script>
+</body>
+</html>

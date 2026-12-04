@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Clicker Game with Upgrades</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background-color: #0f172a;
+      background-image: radial-gradient(circle at 20% 20%, #1e1b4b 0%, #0f172a 70%);
+      color: #f8fafc;
+      padding: 1rem;
+    }
+
+    .card {
+      background-color: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 24px;
+      padding: 2rem;
+      width: 100%;
+      max-width: 420px;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.6);
+    }
+
+    /* Navigation Tabs */
+    .tabs {
+      display: flex;
+      background-color: #0f172a;
+      padding: 0.35rem;
+      border-radius: 14px;
+      margin-bottom: 1.75rem;
+      border: 1px solid #334155;
+    }
+
+    .tab-btn {
+      flex: 1;
+      border: none;
+      background: transparent;
+      color: #94a3b8;
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 600;
+      padding: 0.65rem;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background-color 0.2s, color 0.2s;
+    }
+
+    .tab-btn.active {
+      background-color: #6366f1;
+      color: #ffffff;
+    }
+
+    .tab-btn:hover:not(.active) {
+      color: #f8fafc;
+    }
+
+    /* Tab Panels */
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    /* Counter View */
+    .counter-section {
+      text-align: center;
+    }
+
+    .stats-bar {
+      display: flex;
+      justify-content: center;
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+
+    .stat-pill {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #c7d2fe;
+      background-color: #312e81;
+      border: 1px solid #4338ca;
+      padding: 0.3rem 0.75rem;
+      border-radius: 999px;
+    }
+
+    .counter-wrapper {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 1rem 0;
+    }
+
+    #counter {
+      font-size: 5rem;
+      font-weight: 800;
+      line-height: 1;
+      color: #ffffff;
+      transition: transform 0.15s ease;
+      user-select: none;
+    }
+
+    #counter.pop {
+      transform: scale(1.15);
+      color: #a5b4fc;
+    }
+
+    #milestone {
+      font-size: 0.9rem;
+      color: #94a3b8;
+      min-height: 1.4rem;
+      margin-bottom: 1.75rem;
+    }
+
+    .actions {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .btn-primary {
+      border: none;
+      border-radius: 14px;
+      padding: 1rem 1.5rem;
+      font-family: inherit;
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: #ffffff;
+      background-color: #6366f1;
+      background-image: linear-gradient(135deg, #6366f1, #ec4899);
+      cursor: pointer;
+      box-shadow: 0 10px 20px -5px rgba(99, 102, 241, 0.5);
+      transition: transform 0.1s ease, filter 0.2s ease;
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.08);
+    }
+
+    .btn-primary:active {
+      transform: scale(0.97);
+    }
+
+    .btn-reset {
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 0.65rem 1.2rem;
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #94a3b8;
+      background-color: transparent;
+      cursor: pointer;
+      transition: background-color 0.2s, color 0.2s;
+    }
+
+    .btn-reset:hover {
+      background-color: #334155;
+      color: #ffffff;
+    }
+
+    /* Upgrades View */
+    .upgrade-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+      padding-bottom: 0.75rem;
+      border-bottom: 1px solid #334155;
+    }
+
+    .upgrade-header h2 {
+      font-size: 1.15rem;
+      font-weight: 700;
+    }
+
+    .balance-badge {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: #34d399;
+      background-color: #064e3b;
+      padding: 0.3rem 0.75rem;
+      border-radius: 999px;
+    }
+
+    .upgrade-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+
+    .upgrade-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background-color: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 14px;
+      padding: 0.9rem 1rem;
+      gap: 0.75rem;
+    }
+
+    .upgrade-info h3 {
+      font-size: 0.95rem;
+      font-weight: 700;
+      margin-bottom: 0.2rem;
+      color: #f8fafc;
+    }
+
+    .upgrade-info p {
+      font-size: 0.8rem;
+      color: #94a3b8;
+      margin-bottom: 0.35rem;
+    }
+
+    .upgrade-level {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: #818cf8;
+    }
+
+    .buy-btn {
+      border: none;
+      border-radius: 10px;
+      padding: 0.6rem 0.9rem;
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 700;
+      background-color: #10b981;
+      color: #ffffff;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 0.2s, transform 0.1s;
+    }
+
+    .buy-btn:hover:not(:disabled) {
+      background-color: #059669;
+    }
+
+    .buy-btn:active:not(:disabled) {
+      transform: scale(0.96);
+    }
+
+    .buy-btn:disabled {
+      background-color: #334155;
+      color: #64748b;
+      cursor: not-allowed;
+    }
+
+    /* Floating +1 animation */
+    .floating-plus {
+      position: absolute;
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: #f472b6;
+      pointer-events: none;
+      animation: floatUp 0.75s ease-out forwards;
+    }
+
+    @keyframes floatUp {
+      0% {
+        opacity: 1;
+        transform: translateY(0) scale(0.9);
+      }
+      100% {
+        opacity: 0;
+        transform: translateY(-45px) scale(1.2);
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <!-- Tab Navigation -->
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="counterTab">Counter</button>
+      <button class="tab-btn" data-tab="upgradesTab">Upgrades</button>
+    </div>
+
+    <!-- Tab 1: Main Counter -->
+    <section id="counterTab" class="tab-panel active counter-section">
+      <div class="stats-bar">
+        <span class="stat-pill" id="perClickDisplay">+1 / click</span>
+        <span class="stat-pill" id="perSecDisplay">+0 / sec</span>
+      </div>
+
+      <div class="counter-wrapper" id="counterWrapper">
+        <div id="counter">0</div>
+      </div>
+
+      <p id="milestone">Click the button below to earn points</p>
+
+      <div class="actions">
+        <button class="btn-primary" id="incrementBtn">+1 Click</button>
+        <button class="btn-reset" id="resetBtn">Reset Progress</button>
+      </div>
+    </section>
+
+    <!-- Tab 2: Upgrades Shop -->
+    <section id="upgradesTab" class="tab-panel">
+      <div class="upgrade-header">
+        <h2>Upgrade Shop</h2>
+        <span class="balance-badge" id="shopBalance">0 pts</span>
+      </div>
+
+      <div class="upgrade-list">
+        <!-- Upgrade 1: Click Power -->
+        <div class="upgrade-item">
+          <div class="upgrade-info">
+            <h3>Stronger Click</h3>
+            <p>Increases points earned per click by +1</p>
+            <span class="upgrade-level" id="clickLevel">Level 1</span>
+          </div>
+          <button class="buy-btn" id="buyClickUpgrade">Buy (10)</button>
+        </div>
+
+        <!-- Upgrade 2: Auto Clicker -->
+        <div class="upgrade-item">
+          <div class="upgrade-info">
+            <h3>Auto-Clicker</h3>
+            <p>Automatically adds +1 point every second</p>
+            <span class="upgrade-level" id="autoLevel">Level 0</span>
+          </div>
+          <button class="buy-btn" id="buyAutoUpgrade">Buy (25)</button>
+        </div>
+
+        <!-- Upgrade 3: Mega Multiplier -->
+        <div class="upgrade-item">
+          <div class="upgrade-info">
+            <h3>Turbo Boost</h3>
+            <p>Increases points per click by +5</p>
+            <span class="upgrade-level" id="turboLevel">Level 0</span>
+          </div>
+          <button class="buy-btn" id="buyTurboUpgrade">Buy (100)</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // Game State
+    let count = 0;
+    let pointsPerClick = 1;
+    let pointsPerSecond = 0;
+
+    // Upgrade Levels & Costs
+    let clickUpgradeLevel = 1;
+    let clickUpgradeCost = 10;
+
+    let autoUpgradeLevel = 0;
+    let autoUpgradeCost = 25;
+
+    let turboUpgradeLevel = 0;
+    let turboUpgradeCost = 100;
+
+    // DOM Elements
+    const counterEl = document.getElementById('counter');
+    const counterWrapper = document.getElementById('counterWrapper');
+    const milestoneEl = document.getElementById('milestone');
+    const incrementBtn = document.getElementById('incrementBtn');
+    const resetBtn = document.getElementById('resetBtn');
+    const perClickDisplay = document.getElementById('perClickDisplay');
+    const perSecDisplay = document.getElementById('perSecDisplay');
+    const shopBalance = document.getElementById('shopBalance');
+
+    const buyClickBtn = document.getElementById('buyClickUpgrade');
+    const buyAutoBtn = document.getElementById('buyAutoUpgrade');
+    const buyTurboBtn = document.getElementById('buyTurboUpgrade');
+
+    const clickLevelEl = document.getElementById('clickLevel');
+    const autoLevelEl = document.getElementById('autoLevel');
+    const turboLevelEl = document.getElementById('turboLevel');
+
+    // Tab Switching Logic
+    const tabButtons = document.querySelectorAll('.tab-btn');
+    const tabPanels = document.querySelectorAll('.tab-panel');
+
+    tabButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        tabButtons.forEach((b) => b.classList.remove('active'));
+        tabPanels.forEach((p) => p.classList.remove('active'));
+
+        btn.classList.add('active');
+        const targetId = btn.getAttribute('data-tab');
+        document.getElementById(targetId).classList.add('active');
+      });
+    });
+
+    // Update UI & Button States
+    function updateUI() {
+      counterEl.textContent = count;
+      shopBalance.textContent = count + ' pts';
+      perClickDisplay.textContent = '+' + pointsPerClick + ' / click';
+      perSecDisplay.textContent = '+' + pointsPerSecond + ' / sec';
+      incrementBtn.textContent = '+' + pointsPerClick + ' Click';
+
+      // Update Upgrade Buttons
+      clickLevelEl.textContent = 'Level ' + clickUpgradeLevel;
+      buyClickBtn.textContent = 'Buy (' + clickUpgradeCost + ')';
+      buyClickBtn.disabled = count < clickUpgradeCost;
+
+      autoLevelEl.textContent = 'Level ' + autoUpgradeLevel;
+      buyAutoBtn.textContent = 'Buy (' + autoUpgradeCost + ')';
+      buyAutoBtn.disabled = count < autoUpgradeCost;
+
+      turboLevelEl.textContent = 'Level ' + turboUpgradeLevel;
+      buyTurboBtn.textContent = 'Buy (' + turboUpgradeCost + ')';
+      buyTurboBtn.disabled = count < turboUpgradeCost;
+    }
+
+    function spawnFloatingText(amount) {
+      const plus = document.createElement('span');
+      plus.className = 'floating-plus';
+      plus.textContent = '+' + amount;
+
+      const offsetX = Math.floor(Math.random() * 60) - 30;
+      plus.style.left = 'calc(50% + ' + offsetX + 'px)';
+      plus.style.top = '10px';
+
+      counterWrapper.appendChild(plus);
+      setTimeout(() => {
+        plus.remove();
+      }, 750);
+    }
+
+    function triggerPop() {
+      counterEl.classList.remove('pop');
+      void counterEl.offsetWidth;
+      counterEl.classList.add('pop');
+      setTimeout(() => {
+        counterEl.classList.remove('pop');
+      }, 150);
+    }
+
+    // Main Click Event
+    incrementBtn.addEventListener('click', () => {
+      count += pointsPerClick;
+      triggerPop();
+      spawnFloatingText(pointsPerClick);
+      updateUI();
+    });
+
+    // Upgrade 1: Stronger Click
+    buyClickBtn.addEventListener('click', () => {
+      if (count >= clickUpgradeCost) {
+        count -= clickUpgradeCost;
+        clickUpgradeLevel++;
+        pointsPerClick += 1;
+        clickUpgradeCost = Math.round(clickUpgradeCost * 1.5);
+        milestoneEl.textContent = 'Upgraded Stronger Click to Level ' + clickUpgradeLevel + '!';
+        updateUI();
+      }
+    });
+
+    // Upgrade 2: Auto-Clicker
+    buyAutoBtn.addEventListener('click', () => {
+      if (count >= autoUpgradeCost) {
+        count -= autoUpgradeCost;
+        autoUpgradeLevel++;
+        pointsPerSecond += 1;
+        autoUpgradeCost = Math.round(autoUpgradeCost * 1.6);
+        milestoneEl.textContent = 'Auto-Clicker running at +' + pointsPerSecond + '/sec!';
+        updateUI();
+      }
+    });
+
+    // Upgrade 3: Turbo Boost
+    buyTurboBtn.addEventListener('click', () => {
+      if (count >= turboUpgradeCost) {
+        count -= turboUpgradeCost;
+        turboUpgradeLevel++;
+        pointsPerClick += 5;
+        turboUpgradeCost = Math.round(turboUpgradeCost * 1.75);
+        milestoneEl.textContent = 'Turbo Boost unlocked! (+5 per click)';
+        updateUI();
+      }
+    });
+
+    // Passive Income Loop (runs every 1 second)
+    setInterval(() => {
+      if (pointsPerSecond > 0) {
+        count += pointsPerSecond;
+        updateUI();
+      }
+    }, 1000);
+
+    // Reset Game
+    resetBtn.addEventListener('click', () => {
+      count = 0;
+      pointsPerClick = 1;
+      pointsPerSecond = 0;
+      clickUpgradeLevel = 1;
+      clickUpgradeCost = 10;
+      autoUpgradeLevel = 0;
+      autoUpgradeCost = 25;
+      turboUpgradeLevel = 0;
+      turboUpgradeCost = 100;
+      milestoneEl.textContent = 'Progress reset. Click to start again!';
+      updateUI();
+    });
+
+    // Initialize display
+    updateUI();
+  </script>
+</body>
+</html>
